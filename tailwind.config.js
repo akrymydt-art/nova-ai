@@ -1,0 +1,1 @@
+export default{content:['./index.html','./src/**/*.{ts,tsx}'],darkMode:'class',theme:{extend:{colors:{nova:{DEFAULT:'#7650D8',light:'#A78BFA',bg:'#F7F6FC',dark:'#171525'}}}}}
