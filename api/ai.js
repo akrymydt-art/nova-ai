@@ -18,15 +18,27 @@ export default async function handler(req, res) {
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
     const { prompt, system } = body;
 
+    const payload = {
+      contents: [{ parts: [{ text: prompt || "" }] }],
+      generationConfig: {
+        maxOutputTokens: 1024,
+        temperature: 0.7,
+        thinkingConfig: {
+          thinkingBudget: 0,
+        },
+      },
+    };
+
+    if (system && system.trim()) {
+      payload.systemInstruction = { parts: [{ text: system }] };
+    }
+
     const r = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${KEY}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: system || "" }] },
-          contents: [{ parts: [{ text: prompt || "" }] }],
-        }),
+        body: JSON.stringify(payload),
       }
     );
 
