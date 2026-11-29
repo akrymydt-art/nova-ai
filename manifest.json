@@ -1,0 +1,27 @@
+{
+  "name": "NOVA AI",
+  "short_name": "NOVA AI",
+  "description": "Your AI, All in One Place.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#171525",
+  "theme_color": "#7650D8",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "https://nova-ai-mu-beryl.vercel.app/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://nova-ai-mu-beryl.vercel.app/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
