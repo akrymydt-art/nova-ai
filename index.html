@@ -72,8 +72,7 @@ const showNav=st.user&&!pub.includes(h)&&h!='/onboarding';
 document.getElementById('app').innerHTML=(showNav?`<nav><span class="logo">NOVA AI</span>${nav.map(n=>`<a href="#${n[0]}" class="${n[0]==h?'on':''}">${n[1]}</a>`).join('')}</nav>`:'')+body;
 if(h.startsWith('/assistant')||h=='/'||h.startsWith('/s/')||h.startsWith('/tool/'))window.scrollTo(0,0)}
 addEventListener('hashchange',render);render();
-</script></body></html>
-```[cite: 4]
+</script>
 <script>
 (function () {
   window.__novaAttachedImage = null;
@@ -220,3 +219,4 @@ addEventListener('hashchange',render);render();
   }
 })();
 </script>
+</body></html>
