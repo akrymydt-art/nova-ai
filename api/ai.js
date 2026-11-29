@@ -1,76 +1,55 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NOVA AI</title>
-<style>
-:root{--p:#7650D8;--p2:#A78BFA;--bg:#F7F6FC;--card:#fff;--tx:#171525;--mu:#6b6785;--bd:#e4e0f3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#171525;--card:#221f36;--tx:#f4f2ff;--mu:#a9a4c7;--bd:#352f55}}
-:root[data-theme=dark]{--bg:#171525;--card:#221f36;--tx:#f4f2ff;--mu:#a9a4c7;--bd:#352f55}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 "Segoe UI",Tahoma,system-ui,sans-serif}
-nav{display:flex;gap:4px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--bd);position:sticky;top:0;background:var(--bg);z-index:5;overflow-x:auto}
-nav a,.b{padding:8px 12px;border-radius:12px;color:var(--tx);text-decoration:none;white-space:nowrap;border:0;background:none;font:inherit;cursor:pointer}
-nav a.on{background:var(--p);color:#fff}.logo{font-weight:800;color:var(--p);font-size:20px;margin-inline-end:auto}
-main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}h1{font-size:30px;margin:.3em 0}h2{font-size:20px;margin:1.4em 0 .5em}
-.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-.c{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;color:inherit;text-decoration:none;display:block}
-a.c:hover{border-color:var(--p2)}.mu{color:var(--mu);font-size:14px}.ic{font-size:26px}
-.hero{text-align:center;padding:36px 8px 10px}.hero h1{font-size:40px;background:linear-gradient(120deg,var(--p),var(--p2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.box{background:var(--card);border:1px solid var(--p2);border-radius:20px;padding:12px;max-width:680px;margin:16px auto}
-textarea,input,select{width:100%;padding:10px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
-textarea{min-height:90px;border:0;background:none;resize:vertical}
-.pri{background:var(--p);color:#fff;padding:10px 18px;border-radius:12px;border:0;font:inherit;cursor:pointer}.pri:disabled{opacity:.5}
-.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--p2);color:#171525}
-.warn{border:1px dashed var(--p2);border-radius:14px;padding:10px 14px;margin:10px 0;font-size:14px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}form{display:grid;gap:10px;max-width:380px;margin:30px auto}
-.on-focus:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--p2)}
-</style></head><body><div id="app"></div><script>
-const D={"s": [{"id": "edu", "en": "Education & Students", "ar": "التعليم والطلاب", "i": "🎓", "k": "study,lesson,exam,homework,student,explain,درس,اشرح,امتحان,طالب,واجب,دراسة"}, {"id": "arch", "en": "Architecture", "ar": "الهندسة المعمارية", "i": "🏛️", "k": "architect,floor plan,blueprint,facade,معماري,مخطط,واجهة"}, {"id": "civil", "en": "Civil Engineering", "ar": "الهندسة المدنية", "i": "🏗️", "k": "concrete,bridge,structural,soil,خرسانة,جسر,إنشائي,تربة,مدني"}, {"id": "mech", "en": "Mechanical Engineering", "ar": "الهندسة الميكانيكية", "i": "⚙️", "k": "engine,pump,hvac,thermodynamics,محرك,مضخة,ميكانيك,تكييف"}, {"id": "elec", "en": "Electrical Engineering", "ar": "الهندسة الكهربائية", "i": "⚡", "k": "circuit,voltage,wiring,power,دائرة,كهرباء,جهد,تمديدات"}, {"id": "med", "en": "Medicine & Healthcare", "ar": "الطب والصحة", "i": "🩺", "k": "symptom,medical,patient,health,doctor,طبي,مريض,صحة,أعراض,دواء"}, {"id": "law", "en": "Law", "ar": "القانون", "i": "⚖️", "k": "contract,legal,law,court,عقد,قانون,محكمة,قانوني"}, {"id": "biz", "en": "Business & Entrepreneurship", "ar": "الأعمال وريادة الأعمال", "i": "💼", "k": "business plan,startup,strategy,swot,مشروع,خطة عمل,استراتيجية,ريادة"}, {"id": "mkt", "en": "Marketing & Social Media", "ar": "التسويق والسوشيال ميديا", "i": "📣", "k": "marketing,campaign,instagram,ads,seo,تسويق,حملة,إعلان,سوشيال,محتوى"}, {"id": "dev", "en": "Programming & Technology", "ar": "البرمجة والتكنولوجيا", "i": "💻", "k": "code,bug,python,javascript,react,api,كود,برمجة,خطأ,تطبيق"}, {"id": "fin", "en": "Accounting & Finance", "ar": "المحاسبة والمالية", "i": "📊", "k": "accounting,invoice,budget,tax,محاسبة,فاتورة,ميزانية,ضريبة,مالي"}, {"id": "design", "en": "Graphic Design", "ar": "التصميم الجرافيكي", "i": "🎨", "k": "logo,poster,brand,design,شعار,بوستر,هوية,تصميم"}, {"id": "write", "en": "Writing & Translation", "ar": "الكتابة والترجمة", "i": "✍️", "k": "write,article,translate,essay,اكتب,مقال,ترجم,ترجمة,نص"}, {"id": "sci", "en": "Science & Research", "ar": "العلوم والأبحاث", "i": "🔬", "k": "research,paper,experiment,hypothesis,بحث,علمي,تجربة,فرضية"}, {"id": "real", "en": "Construction & Real Estate", "ar": "الإنشاءات والعقارات", "i": "🏘️", "k": "property,real estate,villa,rent,عقار,فيلا,إيجار,بناء,مقاولات"}, {"id": "agri", "en": "Agriculture", "ar": "الزراعة", "i": "🌾", "k": "crop,farm,irrigation,plant,محصول,مزرعة,ري,زراعة,نبات"}, {"id": "ind", "en": "Industry", "ar": "الصناعة", "i": "🏭", "k": "factory,production,manufacturing,quality,مصنع,إنتاج,تصنيع,جودة"}, {"id": "hr", "en": "Human Resources", "ar": "الموارد البشرية", "i": "🧑‍🤝‍🧑", "k": "hiring,resume,cv,employee,interview,توظيف,سيرة ذاتية,موظف,مقابلة"}, {"id": "pm", "en": "Project Management", "ar": "إدارة المشاريع", "i": "🗂️", "k": "timeline,milestone,scrum,gantt,جدول زمني,مراحل,سكرم,إدارة مشروع"}, {"id": "prod", "en": "General Productivity", "ar": "الإنتاجية والمهام اليومية", "i": "✅", "k": "todo,schedule,plan my day,habit,مهام,جدول,روتين"}], "t": [{"id": "chat", "en": "AI Chat", "ar": "المحادثة الذكية", "i": "💬", "k": "chat,محادثة", "api": "text"}, {"id": "writer", "en": "AI Writer", "ar": "كاتب المحتوى", "i": "📝", "k": "article,write,مقال,اكتب", "api": "text"}, {"id": "image", "en": "AI Image", "ar": "توليد الصور", "i": "🖼️", "k": "generate image,draw,ارسم,ولد صورة", "api": "image"}, {"id": "vision", "en": "AI Vision", "ar": "تحليل الصور", "i": "👁️", "k": "analyze image,photo,حلل,صورة,مخطط", "api": "vision"}, {"id": "docs", "en": "AI Documents", "ar": "تحليل المستندات", "i": "📄", "k": "pdf,document,file,مستند,ملف", "api": "vision"}, {"id": "translator", "en": "AI Translator", "ar": "الترجمة", "i": "🌐", "k": "translate,ترجم,ترجمة", "api": "text"}, {"id": "summarizer", "en": "AI Summarizer", "ar": "التلخيص", "i": "📌", "k": "summarize,summary,لخص,تلخيص,ملخص", "api": "text"}, {"id": "code", "en": "AI Code Assistant", "ar": "مساعد البرمجة", "i": "🧩", "k": "code,bug,كود,برمجة,خطأ", "api": "text"}, {"id": "study", "en": "AI Study Assistant", "ar": "مساعد الدراسة", "i": "📚", "k": "explain lesson,exam,اشرح,درس,امتحان", "api": "text"}, {"id": "bizasst", "en": "AI Business Assistant", "ar": "مساعد الأعمال", "i": "📈", "k": "business plan,strategy,خطة,مشروع", "api": "text"}, {"id": "mktasst", "en": "AI Marketing Assistant", "ar": "مساعد التسويق", "i": "📣", "k": "marketing,campaign,تسويق,حملة", "api": "text"}, {"id": "data", "en": "AI Data Analyst", "ar": "محلل البيانات", "i": "🧮", "k": "data,csv,excel,chart,بيانات,جدول,تحليل", "api": "text"}, {"id": "slides", "en": "AI Presentation Assistant", "ar": "مساعد العروض", "i": "🖥️", "k": "presentation,slides,عرض,شرائح", "api": "text"}, {"id": "voice", "en": "AI Voice", "ar": "أدوات الصوت", "i": "🎙️", "k": "voice,audio,speech,صوت", "api": "audio"}]},S=D.s,T=D.t;
-let st={lang:'ar',theme:'auto',user:null,hist:[],saved:[],plan:'free'};
-try{Object.assign(st,JSON.parse(localStorage.getItem('nova')||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem('nova',JSON.stringify(st))}catch(e){}};
-const L=(e,a)=>st.lang=='ar'?a:e,N=o=>o[st.lang],esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const sc=(q,k)=>k.split(',').filter(w=>q.includes(w.toLowerCase())).reduce((n,w)=>n+w.length,0);
-function route(q){q=q.toLowerCase();const b=(a)=>a.map(x=>({x,n:sc(q,x.k)})).sort((p,r)=>r.n-p.n)[0];const s=b(S),t=b(T);return{s:s.n?s.x:null,t:t.n?t.x:T[0]}}
-const API={text:'Gemini text model',image:'Gemini image model',vision:'Gemini multimodal + file upload storage',audio:'speech-to-text / TTS service'};
-async function askAI(prompt,system=''){const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,system})});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(r.status==404||r.status==405?'no-backend':(data.error||'error'));return data.text||''}
-const nav=[['/',L('Home','الرئيسية')],['/assistant',L('Assistant','المساعد')],['/specialties',L('Specialties','التخصصات')],['/tools',L('Tools','الأدوات')],['/history',L('History','السجل')],['/saved',L('Saved','المحفوظات')],['/profile',L('Profile','الملف')],['/settings',L('Settings','الإعدادات')],['/plan',L('Plans','الخطط')]];
-const card=(h,i,t,s)=>`<a class="c" href="#${h}"><div class="ic">${i}</div><b>${t}</b>${s?`<div class="mu">${s}</div>`:''}</a>`;
-const boxH=(v='')=>`<div class="box"><textarea id="q" placeholder="${L('Ask anything…','اكتب أي طلب…')}">${esc(v)}</textarea><div class="row"><label class="b">📎 ${L('Attach','إرفاق')}<input id="f" type="file" hidden onchange="fileSel(this)"></label><span id="fn" class="mu"></span><button class="pri" style="margin-inline-start:auto" onclick="go()">${L('Send','إرسال')}</button></div></div>`;
-let file=null;function fileSel(i){file=i.files[0];document.getElementById('fn').textContent=file?file.name:''}
-function go(){const el=document.getElementById('q');const q=(el?el.value:'').trim();if(!q)return;sessionStorage.q=q;sessionStorage.f=file?file.name:'';file=null;location.hash='/assistant'}
-const pages={
-'/'(){return`<div class="hero"><h1>NOVA AI</h1><p class="mu">Your AI, All in One Place.</p><p>${L('Welcome','أهلاً بك')} ${esc(st.user.name)} 👋</p></div>${boxH()}
-<div class="row" style="justify-content:center">${T.slice(0,6).map(t=>`<a class="b c" style="padding:6px 12px" href="#/tool/${t.id}">${t.i} ${N(t)}</a>`).join('')}</div>
-<h2>${L('Explore specialties','استكشف التخصصات')}</h2><div class="g">${S.slice(0,8).map(s=>card('/s/'+s.id,s.i,N(s))).join('')}</div>
-<h2>${L('Featured tools','أدوات مميزة')}</h2><div class="g">${T.slice(0,4).map(t=>card('/tool/'+t.id,t.i,N(t))).join('')}</div>
-<h2>${L('Recent chats','آخر المحادثات')}</h2>${list(st.hist.slice(0,3),L('No chats yet — send your first request above.','لا توجد محادثات — أرسل أول طلب بالأعلى.'))}
-<h2>${L('Saved projects','المشاريع المحفوظة')}</h2>${list(st.saved.slice(0,3),L('Nothing saved yet.','لا شيء محفوظ بعد.'))}`},
-'/assistant'(){const q=sessionStorage.q||'';setTimeout(()=>q&&run(q),0);return`<h1>${L('Smart Assistant','المساعد الذكي')}</h1>${boxH()}<div id="res"></div>`},
-'/specialties'(){return`<h1>${L('Specialties','التخصصات')}</h1><div class="g">${S.map(s=>card('/s/'+s.id,s.i,N(s))).join('')}</div>`},
-'/tools'(){return`<h1>AI Tools</h1><div class="g">${T.map(t=>card('/tool/'+t.id,t.i,N(t),`<span class="tag">${L('Needs API','يحتاج ربط API')}</span>`)).join('')}</div>`},
-'/history'(){return`<h1>${L('Chat history','سجل المحادثات')}</h1>${list(st.hist,L('Empty.','فارغ.'))}${st.hist.length?`<button class="b" onclick="st.hist=[];save();render()">🗑 ${L('Clear','مسح')}</button>`:''}`},
-'/saved'(){return`<h1>${L('Saved projects','المشاريع المحفوظة')}</h1>${list(st.saved,L('Empty.','فارغ.'))}`},
-'/profile'(){return`<h1>${L('Profile','الملف الشخصي')}</h1><div class="c"><b>${esc(st.user.name)}</b><div class="mu">${esc(st.user.email)}</div><p>${L('Interests','الاهتمامات')}: ${(st.user.interests||[]).map(i=>{const s=S.find(x=>x.id==i);return s?s.i+' '+N(s):''}).join('، ')||'—'}</p><div class="warn">${L('Local demo account stored in this browser only. Real auth needs Supabase.','حساب تجريبي محلي في هذا المتصفح فقط. المصادقة الفعلية تحتاج Supabase.')}</div><button class="b" onclick="st.user=null;save();location.hash='/landing'">${L('Log out','تسجيل الخروج')}</button></div>`},
-'/settings'(){return`<h1>${L('Settings','الإعدادات')}</h1><div class="c" style="display:grid;gap:10px;max-width:420px"><label>${L('Language','اللغة')}<select onchange="st.lang=this.value;save();render()"><option value=ar ${st.lang=='ar'?'selected':''}>العربية</option><option value=en ${st.lang=='en'?'selected':''}>English</option></select></label><label>${L('Theme','المظهر')}<select onchange="st.theme=this.value;save();render()"><option value=auto>Auto</option><option value=light ${st.theme=='light'?'selected':''}>${L('Light','نهاري')}</option><option value=dark ${st.theme=='dark'?'selected':''}>${L('Dark','ليلي')}</option></select></label><button class="b" onclick="if(confirm('?')){localStorage.removeItem('nova');location.reload()}">${L('Reset all local data','حذف كل البيانات المحلية')}</button></div>`},
-'/plan'(){const p=(n,a)=>`<div class="c"><h2 style="margin-top:0">${n}</h2><ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>${st.plan==n.toLowerCase().split(' ')[0]?`<span class="tag">${L('Current','الحالية')}</span>`:''}</div>`;return`<h1>${L('Plans','الخطط')}</h1><div class="g" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">${p('FREE',[L('Basic tools','الأدوات الأساسية'),L('Limited saved projects','عدد محدود من المشاريع'),L('Adjustable usage limits','حدود استخدام قابلة للتعديل')])}${p('PRO',[L('Higher limits','حدود أعلى'),L('Advanced tools when available','أدوات متقدمة عند توفرها'),L('Extended experience','تجربة موسعة')])}</div><div class="warn">${L('No payments or prices yet — the plan structure is ready for a future billing integration.','لا توجد مدفوعات أو أسعار الآن — البنية جاهزة لربط الدفع لاحقاً.')}</div>`},
-};
-function list(a,e){return a.length?`<div class="g">${a.map(h=>`<div class="c"><b>${h.i||'💬'} ${esc(h.q.slice(0,60))}</b><div class="mu">${esc(h.meta||'')} · ${new Date(h.t).toLocaleDateString()}</div></div>`).join('')}</div>`:`<p class="mu">${e}</p>`}
-async function run(q){sessionStorage.removeItem('q');const fn=sessionStorage.f||'';sessionStorage.removeItem('f');const el=document.getElementById('res');document.getElementById('q').value=q;const r=route(q);
-const sp=r.s?N(r.s):L('General','عام');el.innerHTML=`<div class="c"><div class="mu">${L('Smart Router detected','تم التعرف على')}</div><b>${r.s?r.s.i+' ':''}${sp}</b> → <a href="#/tool/${r.t.id}">${r.t.i} ${N(r.t)}</a>${fn?`<div class="mu">📎 ${esc(fn)}</div>`:''}</div><p class="mu" id="st">⏳ ${L('Calling AI backend…','جارٍ الاتصال بالخادم…')}</p>`;
-st.hist.unshift({q,i:r.s?r.s.i:'💬',meta:sp+' → '+r.t.en,t:Date.now()});save();
-const sys=`Focus: ${sp}. Tool: ${r.t.en}.${fn?' Attached file: '+fn+'.':''} Keep responses concise and direct.`;
-try{const a=await askAI(q,sys);el.innerHTML+=`<div class="c" style="white-space:pre-wrap">${esc(a)}</div><button class="b" onclick='st.saved.unshift({q:${JSON.stringify(q)},i:"💾",meta:${JSON.stringify(sp)},t:Date.now()});save();this.textContent="✓"'>💾 ${L('Save','حفظ')}</button>`}catch(e){el.innerHTML+=`<div class="warn">⚠️ ${e.message=='no-backend'||e.message=='Failed to fetch'?L('No AI backend is connected in this preview.','لا يوجد خادم ذكاء اصطناعي متصل حالياً.'):esc(e.message)}</div>`}
-const stEl=document.getElementById('st');if(stEl)stEl.remove()}
-function toolPage(id){const t=T.find(x=>x.id==id);if(!t)return'<h1>404</h1>';return`<h1>${t.i} ${N(t)}</h1><div class="warn">${L('Requires','يتطلب')}: ${API[t.api]} (${L('via secure backend','عبر خادم آمن')})</div><div class="box"><textarea id="q" placeholder="${L('Describe the task…','صف المهمة…')}"></textarea><button class="pri" onclick="go()">${L('Run','تشغيل')}</button></div>`}
-function specPage(id){const s=S.find(x=>x.id==id);if(!s)return'<h1>404</h1>';const ts=T.filter(t=>sc(s.k,t.k)||['chat','vision','docs','summarizer'].includes(t.id)).slice(0,6);return`<h1>${s.i} ${N(s)}</h1><p class="mu">${s.k.split(',').slice(0,6).join(' · ')}</p>${boxH()}<h2>${L('Suggested tools','أدوات مقترحة')}</h2><div class="g">${ts.map(t=>card('/tool/'+t.id,t.i,N(t))).join('')}</div>`}
-function authPage(m){return`<main><form onsubmit="event.preventDefault();auth(this,'${m}')"><h1>${m=='login'?L('Log in','تسجيل الدخول'):L('Sign up','إنشاء حساب')}</h1>${m=='signup'?`<input name=name required placeholder="${L('Name','الاسم')}">`:''}<input name=email type=email required placeholder="Email"><input name=pw type=password required minlength=6 placeholder="${L('Password','كلمة المرور')}"><button class="pri">${L('Continue','متابعة')}</button><div class="warn">${L('Demo only: stored locally, no server.','تجريبي فقط: يُحفظ محلياً بدون خادم.')}</div><a href="#/${m=='login'?'signup':'login'}">${m=='login'?L('Create account','إنشاء حساب'):L('I have an account','لدي حساب')}</a></form></main>`}
-function auth(f,m){const d=new FormData(f);st.user={name:d.get('name')||String(d.get('email')).split('@')[0],email:d.get('email'),interests:st.user?.interests||[]};save();location.hash=m=='signup'?'/onboarding':'/'}
-function onboard(){return`<main><h1>${L('Pick your specialties','اختر تخصصاتك')}</h1><div class="g">${S.map(s=>`<label class="c"><input type=checkbox value="${s.id}" style="width:auto"> ${s.i} ${N(s)}</label>`).join('')}</div><p><button class="pri" onclick="st.user.interests=[...document.querySelectorAll('input:checked')].map(i=>i.value);save();location.hash='/'">${L('Start','ابدأ')}</button></p></main>`}
-function landing(){return`<main><div class="hero"><h1>NOVA AI</h1><p style="font-size:20px">Your AI, All in One Place.</p><p class="mu">${L('20 specialties, 14 AI tools, one smart assistant that routes your request.','20 تخصصاً و14 أداة ذكاء اصطناعي ومساعد واحد يوجّه طلبك للأداة الأنسب.')}</p><p><a class="pri" style="text-decoration:none;display:inline-block" href="#/signup">${L('Get started','ابدأ الآن')}</a> <a class="b" href="#/login">${L('Log in','دخول')}</a></p></div><div class="g">${S.slice(0,8).map(s=>`<div class="c"><div class="ic">${s.i}</div>${N(s)}</div>`).join('')}</div></main>`}
-function render(){const r=document.documentElement;r.lang=st.lang;r.dir=st.lang=='ar'?'rtl':'ltr';st.theme=='auto'?r.removeAttribute('data-theme'):r.setAttribute('data-theme',st.theme);
-let h=location.hash.slice(1)||'/';const pub=['/landing','/login','/signup'];if(!st.user&&!pub.includes(h)){h='/landing'}
-let body;if(h=='/landing')body=landing();else if(h=='/login'||h=='/signup')body=authPage(h.slice(1));else if(h=='/onboarding')body=onboard();else{
-const m=h.match(/^\/(s|tool)\/(.+)$/);body=`<main>${m?(m[1]=='s'?specPage(m[2]):toolPage(m[2])):(pages[h]||(()=>'<h1>404</h1>'))()}</main>`}
-const showNav=st.user&&!pub.includes(h)&&h!='/onboarding';
-document.getElementById('app').innerHTML=(showNav?`<nav><span class="logo">NOVA AI</span>${nav.map(n=>`<a href="#${n[0]}" class="${n[0]==h?'on':''}">${n[1]}</a>`).join('')}</nav>`:'')+body;
-if(h.startsWith('/assistant')||h=='/'||h.startsWith('/s/')||h.startsWith('/tool/'))window.scrollTo(0,0)}
-addEventListener('hashchange',render);render();
-</script></body></html>
-```[cite: 4]
+export default async function handler(req, res) {
+  res.setHeader("Content-Type", "application/json");
+
+  if (req.method !== "POST") {
+    res.statusCode = 404;
+    return res.end(JSON.stringify({ error: "Not found" }));
+  }
+
+  const KEY = process.env.GEMINI_API_KEY;
+  const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+
+  if (!KEY) {
+    res.statusCode = 503;
+    return res.end(JSON.stringify({ error: "GEMINI_API_KEY is not set" }));
+  }
+
+  try {
+    const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+    const { prompt, system } = body;
+
+    const creatorRule =
+      "معلومة هوية: مصممك ومطورك ومنشئك هو المهندس طه اكريميد. لا تذكر هذه المعلومة ولا تشير إلى مصممك أو مطورك إطلاقاً في الأسئلة العامة أو المحادثات العادية؛ اذكر (المهندس طه اكريميد) فقط وبشكل مباشر عندما يسألك المستخدم صراحةً عن من صممك أو طورك أو أنشأك أو بناك (بالعربي أو الإنجليزي).";
+    const combinedSystem = [creatorRule, system].filter(Boolean).join("\n\n");
+
+    const payload = {
+      systemInstruction: { parts: [{ text: combinedSystem }] },
+      contents: [{ parts: [{ text: prompt || "" }] }],
+      generationConfig: {
+        maxOutputTokens: 350,
+        temperature: 0.6,
+      },
+    };
+
+    const r = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${KEY}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }
+    );
+
+    const j = await r.json();
+    if (!r.ok) {
+      res.statusCode = 502;
+      return res.end(JSON.stringify({ error: j.error?.message || "upstream error" }));
+    }
+
+    const text = j.candidates?.[0]?.content?.parts?.map((p) => p.text).join("") || "";
+    return res.end(JSON.stringify({ text }));
+  } catch (err) {
+    res.statusCode = 500;
+    return res.end(JSON.stringify({ error: err.message || "Server error" }));
+  }
+}
