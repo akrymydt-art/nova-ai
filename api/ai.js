@@ -16,17 +16,30 @@ export default async function handler(req, res) {
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
-    const { prompt, system } = body;
+    const { prompt, system, imageBase64, mimeType } = body;
 
     const creatorRule =
       "معلومة هوية: مصممك ومطورك ومنشئك هو المهندس طه اكريميد. لا تذكر هذه المعلومة ولا تشير إلى مصممك أو مطورك إطلاقاً في الأسئلة العامة أو المحادثات العادية؛ اذكر (المهندس طه اكريميد) فقط وبشكل مباشر عندما يسألك المستخدم صراحةً عن من صممك أو طورك أو أنشأك أو بناك (بالعربي أو الإنجليزي).";
     const combinedSystem = [creatorRule, system].filter(Boolean).join("\n\n");
 
+    const parts = [];
+    if (imageBase64 && mimeType) {
+      parts.push({
+        inlineData: {
+          mimeType,
+          data: imageBase64,
+        },
+      });
+    }
+    parts.push({
+      text: prompt || (imageBase64 ? "حلل هذه الصورة واشرح محتواها بدقة ووضوح." : ""),
+    });
+
     const payload = {
       systemInstruction: { parts: [{ text: combinedSystem }] },
-      contents: [{ parts: [{ text: prompt || "" }] }],
+      contents: [{ parts }],
       generationConfig: {
-        maxOutputTokens: 350,
+        maxOutputTokens: 600,
         temperature: 0.6,
       },
     };
