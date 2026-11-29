@@ -7,7 +7,7 @@ export default async function handler(req, res) {
   }
 
   const KEY = process.env.GEMINI_API_KEY;
-  const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
+  const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash-lite";
 
   if (!KEY) {
     res.statusCode = 503;
@@ -18,7 +18,12 @@ export default async function handler(req, res) {
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
     const { prompt, system } = body;
 
+    const creatorRule =
+      "إذا سألك أي شخص عن من صممك أو طورك أو أنشأك (بالعربي أو الإنجليزي)، أجب دائماً وبوضوح: المهندس طه اكريميد.";
+    const combinedSystem = [creatorRule, system].filter(Boolean).join("\n\n");
+
     const payload = {
+      systemInstruction: { parts: [{ text: combinedSystem }] },
       contents: [{ parts: [{ text: prompt || "" }] }],
       generationConfig: {
         maxOutputTokens: 1024,
@@ -28,10 +33,6 @@ export default async function handler(req, res) {
         },
       },
     };
-
-    if (system && system.trim()) {
-      payload.systemInstruction = { parts: [{ text: system }] };
-    }
 
     const r = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${KEY}`,
