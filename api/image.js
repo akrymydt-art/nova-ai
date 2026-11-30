@@ -31,36 +31,58 @@ export default async function handler(req, res) {
       return res.end(JSON.stringify({ error: "اكتب وصف الصورة أولاً" }));
     }
 
-    const resp = await fetch(
-      "https://router.huggingface.co/hf-inference/models/stabilityai/stable-diffusion-xl-base-1.0",
-      {
+    const models = [
+      "black-forest-labs/FLUX.1-schnell",
+      "stabilityai/stable-diffusion-xl-base-1.0",
+    ];
+
+    let lastError = "تعذر توليد الصورة";
+
+    for (const model of models) {
+      const resp = await fetch("https://router.huggingface.co/v1/images/generations", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${HF_TOKEN}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ inputs: prompt }),
-      }
-    );
+        body: JSON.stringify({
+          model,
+          prompt,
+          n: 1,
+          size: "1024x1024",
+        }),
+      });
 
-    const contentType = resp.headers.get("content-type") || "";
-    if (resp.ok && contentType.startsWith("image/")) {
-      const bytes = new Uint8Array(await resp.arrayBuffer());
-      let bin = "";
-      for (let i = 0; i < bytes.length; i++) {
-        bin += String.fromCharCode(bytes[i]);
+      const text = await resp.text();
+      let data = null;
+      try {
+        data = JSON.parse(text);
+      } catch (_) {}
+
+      if (resp.ok && data) {
+        const b64 = data?.data?.[0]?.b64_json;
+        if (b64) {
+          return res.end(JSON.stringify({ imageUrl: `data:image/png;base64,${b64}` }));
+        }
+        const url = data?.data?.[0]?.url;
+        if (url) {
+          return res.end(JSON.stringify({ imageUrl: url }));
+        }
       }
-      const b64 = btoa(bin);
-      return res.end(JSON.stringify({ imageUrl: `data:${contentType};base64,${b64}` }));
+
+      lastError =
+        data?.error?.message ||
+        data?.error ||
+        text.slice(0, 220) ||
+        `HTTP ${resp.status}`;
+
+      if (resp.status !== 400 && resp.status !== 404 && resp.status !== 422) {
+        break;
+      }
     }
 
-    const errText = await resp.text();
-    res.statusCode = resp.status || 502;
-    return res.end(
-      JSON.stringify({
-        error: `HF (${resp.status}): ${errText.slice(0, 240) || "Bad Request"}`,
-      })
-    );
+    res.statusCode = 502;
+    return res.end(JSON.stringify({ error: lastError }));
   } catch (err) {
     res.statusCode = 500;
     return res.end(JSON.stringify({ error: err?.message || "خطأ داخلي في السيرفر" }));
