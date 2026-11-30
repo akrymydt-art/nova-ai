@@ -33,53 +33,21 @@ export default async function handler(req, res) {
 
     const isLogo = /شعار|logo|icon|براند|brand/i.test(rawPrompt);
     const enhancedPrompt = isLogo
-      ? `${rawPrompt}, ultra clean modern vector logo design, minimal geometric mark, high contrast, crisp edges, studio lighting, solid clean background, high resolution, no watermark, no signature, no stock watermark`
-      : `${rawPrompt}, ultra high resolution, crisp focus, detailed lighting, clean composition, 1024x1024 quality, no watermark, no signature, no text overlay`;
+      ? `${rawPrompt}, clean modern vector logo icon, sharp geometric lines, high clarity, studio quality, solid background, no watermark, no signature`
+      : `${rawPrompt}, high detail, sharp focus, clear lighting, high resolution photography or render, no watermark, no signature`;
 
     const attempts = [
       {
-        url: "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-dev",
-        payload: {
-          inputs: enhancedPrompt,
-          parameters: {
-            width: 1024,
-            height: 1024,
-            num_inference_steps: 28,
-            guidance_scale: 3.5,
-          },
-        },
-      },
-      {
         url: "https://router.huggingface.co/hf-inference/models/stabilityai/stable-diffusion-xl-base-1.0",
-        payload: {
-          inputs: enhancedPrompt,
-          parameters: {
-            width: 1024,
-            height: 1024,
-            num_inference_steps: 30,
-            guidance_scale: 7.5,
-          },
-        },
-      },
-      {
-        url: "https://router.huggingface.co/fal-ai/fal-flux/schnell",
-        payload: {
-          prompt: enhancedPrompt,
-          image_size: "square_hd",
-          num_inference_steps: 6,
-          num_images: 1,
-        },
+        payload: { inputs: enhancedPrompt },
       },
       {
         url: "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell",
-        payload: {
-          inputs: enhancedPrompt,
-          parameters: {
-            width: 1024,
-            height: 1024,
-            num_inference_steps: 6,
-          },
-        },
+        payload: { inputs: enhancedPrompt },
+      },
+      {
+        url: "https://router.huggingface.co/hf-inference/models/runwayml/stable-diffusion-v1-5",
+        payload: { inputs: enhancedPrompt },
       },
     ];
 
