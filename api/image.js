@@ -72,13 +72,26 @@ export default async function handler(req, res) {
         const contentType = resp.headers.get("content-type") || "";
 
         if (resp.ok && contentType.startsWith("image/")) {
-          const bytes = new Uint8Array(await resp.arrayBuffer());
-          let bin = "";
-          for (let j = 0; j < bytes.length; j++) {
-            bin += String.fromCharCode(bytes[j]);
-          }
-          const b64 = btoa(bin);
-          return res.end(JSON.stringify({ imageUrl: `data:${contentType};base64,${b64}` }));
+          let imgBuffer = Buffer.from(await resp.arrayBuffer());
+          let finalMime = contentType;
+
+          // محاولة قص الشريط السفلي لإزالة العلامة المائية إن توفرت مكتبة sharp
+          try {
+            const sharpMod = await import("sharp");
+            const sharp = sharpMod.default || sharpMod;
+            const meta = await sharp(imgBuffer).metadata();
+            if (meta?.width && meta?.height && meta.height > 120) {
+              const cropHeight = Math.round(meta.height * 0.93);
+              imgBuffer = await sharp(imgBuffer)
+                .extract({ left: 0, top: 0, width: meta.width, height: cropHeight })
+                .png()
+                .toBuffer();
+              finalMime = "image/png";
+            }
+          } catch (_) {}
+
+          const b64 = imgBuffer.toString("base64");
+          return res.end(JSON.stringify({ imageUrl: `data:${finalMime};base64,${b64}` }));
         }
 
         if (resp.status === 503 || resp.status === 429) {
