@@ -1,28 +1,43 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NOVA AI</title>
 <style>
-:root{--p:#7650D8;--p2:#A78BFA;--bg:#F7F6FC;--card:#fff;--tx:#171525;--mu:#6b6785;--bd:#e4e0f3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#171525;--card:#221f36;--tx:#f4f2ff;--mu:#a9a4c7;--bd:#352f55}}
-:root[data-theme=dark]{--bg:#171525;--card:#221f36;--tx:#f4f2ff;--mu:#a9a4c7;--bd:#352f55}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 "Segoe UI",Tahoma,system-ui,sans-serif}
-nav{display:flex;gap:4px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--bd);position:sticky;top:0;background:var(--bg);z-index:5;overflow-x:auto}
-nav a,.b{padding:8px 12px;border-radius:12px;color:var(--tx);text-decoration:none;white-space:nowrap;border:0;background:none;font:inherit;cursor:pointer}
-nav a.on{background:var(--p);color:#fff}.logo{font-weight:800;color:var(--p);font-size:20px;margin-inline-end:auto}
-main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}h1{font-size:30px;margin:.3em 0}h2{font-size:20px;margin:1.4em 0 .5em}
-.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-.c{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;color:inherit;text-decoration:none;display:block}
-a.c:hover{border-color:var(--p2)}.mu{color:var(--mu);font-size:14px}.ic{font-size:26px}
-.hero{text-align:center;padding:36px 8px 10px}.hero h1{font-size:40px;background:linear-gradient(120deg,var(--p),var(--p2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.box{background:var(--card);border:1px solid var(--p2);border-radius:20px;padding:12px;max-width:680px;margin:16px auto}
-textarea,input,select{width:100%;padding:10px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
-textarea{min-height:90px;border:0;background:none;resize:vertical}
-.pri{background:var(--p);color:#fff;padding:10px 18px;border-radius:12px;border:0;font:inherit;cursor:pointer}.pri:disabled{opacity:.5}
-.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--p2);color:#171525}
-.warn{border:1px dashed var(--p2);border-radius:14px;padding:10px 14px;margin:10px 0;font-size:14px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}form{display:grid;gap:10px;max-width:380px;margin:30px auto}
-.on-focus:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--p2)}
-.chat-thread{display:grid;gap:12px;max-width:680px;margin:16px auto}
-.msg-u{background:var(--card);border:1px solid var(--p2);border-radius:16px;padding:12px 14px}
-.msg-a{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px 14px;white-space:pre-wrap}
+:root{--p:#7650D8;--p2:#A78BFA;--bg:#F7F6FC;--card:#fff;--tx:#171525;--mu:#6b6785;--bd:#e4e0f3;--soft:#f0ecfc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#171525;--card:#221f36;--tx:#f4f2ff;--mu:#a9a4c7;--bd:#352f55;--soft:#2b2744}}
+:root[data-theme=dark]{--bg:#171525;--card:#221f36;--tx:#f4f2ff;--mu:#a9a4c7;--bd:#352f55;--soft:#2b2744}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 "Segoe UI",Tahoma,system-ui,sans-serif}
+nav{display:flex;gap:6px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--bd);position:sticky;top:0;background:var(--bg);backdrop-filter:blur(8px);z-index:5;overflow-x:auto}
+nav a,.b{padding:8px 13px;border-radius:12px;color:var(--tx);text-decoration:none;white-space:nowrap;border:1px solid transparent;background:none;font:inherit;cursor:pointer;transition:.16s ease}
+nav a:hover,.b:hover{background:var(--soft);border-color:var(--bd)}
+nav a.on{background:var(--p);color:#fff;border-color:var(--p)}
+.logo{font-weight:800;color:var(--p);font-size:20px;margin-inline-end:auto;letter-spacing:.3px}
+main{max-width:1000px;margin:0 auto;padding:22px 16px 64px}
+h1{font-size:30px;margin:.3em 0;line-height:1.25}
+h2{font-size:20px;margin:1.5em 0 .6em;line-height:1.35}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;color:inherit;text-decoration:none;display:block;transition:.16s ease;box-shadow:0 2px 10px rgba(23,21,37,.03)}
+a.c:hover{border-color:var(--p2);transform:translateY(-2px)}
+.mu{color:var(--mu);font-size:13.5px}
+.ic{font-size:26px;margin-bottom:6px;display:inline-block}
+.hero{text-align:center;padding:34px 8px 12px}
+.hero h1{font-size:40px;background:linear-gradient(120deg,var(--p),var(--p2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.box{background:var(--card);border:1px solid var(--p2);border-radius:22px;padding:14px;max-width:720px;margin:18px auto;box-shadow:0 6px 22px rgba(118,80,216,.08)}
+textarea,input,select{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;transition:.15s ease}
+textarea{min-height:92px;border:0;background:transparent;resize:vertical;padding:6px 4px}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--p2)}
+.pri{background:var(--p);color:#fff;padding:10px 20px;border-radius:12px;border:0;font:inherit;font-weight:600;cursor:pointer;transition:.16s ease}
+.pri:hover{filter:brightness(1.06)}
+.pri:active{transform:scale(.98)}
+.pri:disabled{opacity:.5;cursor:not-allowed}
+.tag{display:inline-block;font-size:12px;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--p);font-weight:600;margin-top:6px}
+.warn{border:1px dashed var(--p2);background:var(--soft);border-radius:16px;padding:12px 15px;margin:10px 0;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+form{display:grid;gap:11px;max-width:390px;margin:32px auto;background:var(--card);padding:20px;border-radius:20px;border:1px solid var(--bd)}
+.on-focus:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--p2);outline-offset:2px}
+.chat-thread{display:grid;gap:14px;max-width:720px;margin:18px auto}
+.msg-u{background:var(--soft);border:1px solid var(--p2);border-radius:18px;padding:14px 16px;box-shadow:0 2px 8px rgba(118,80,216,.06)}
+.msg-u .mu{margin-bottom:4px}
+.msg-a{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:15px 16px;white-space:pre-wrap;box-shadow:0 2px 10px rgba(23,21,37,.04)}
+.msg-a .row{border-top:1px solid var(--bd);padding-top:10px;margin-top:12px}
 </style></head><body><div id="app"></div><script>
 const D={"s": [{"id": "edu", "en": "Education & Students", "ar": "التعليم والطلاب", "i": "🎓", "k": "study,lesson,exam,homework,student,explain,درس,اشرح,امتحان,طالب,واجب,دراسة"}, {"id": "arch", "en": "Architecture", "ar": "الهندسة المعمارية", "i": "🏛️", "k": "architect,floor plan,blueprint,facade,معماري,مخطط,واجهة"}, {"id": "civil", "en": "Civil Engineering", "ar": "الهندسة المدنية", "i": "🏗️", "k": "concrete,bridge,structural,soil,خرسانة,جسر,إنشائي,تربة,مدني"}, {"id": "mech", "en": "Mechanical Engineering", "ar": "الهندسة الميكانيكية", "i": "⚙️", "k": "engine,pump,hvac,thermodynamics,محرك,مضخة,ميكانيك,تكييف"}, {"id": "elec", "en": "Electrical Engineering", "ar": "الهندسة الكهربائية", "i": "⚡", "k": "circuit,voltage,wiring,power,دائرة,كهرباء,جهد,تمديدات"}, {"id": "med", "en": "Medicine & Healthcare", "ar": "الطب والصحة", "i": "🩺", "k": "symptom,medical,patient,health,doctor,طبي,مريض,صحة,أعراض,دواء"}, {"id": "law", "en": "Law", "ar": "القانون", "i": "⚖️", "k": "contract,legal,law,court,عقد,قانون,محكمة,قانوني"}, {"id": "biz", "en": "Business & Entrepreneurship", "ar": "الأعمال وريادة الأعمال", "i": "💼", "k": "business plan,startup,strategy,swot,مشروع,خطة عمل,استراتيجية,ريادة"}, {"id": "mkt", "en": "Marketing & Social Media", "ar": "التسويق والسوشيال ميديا", "i": "📣", "k": "marketing,campaign,instagram,ads,seo,تسويق,حملة,إعلان,سوشيال,محتوى"}, {"id": "dev", "en": "Programming & Technology", "ar": "البرمجة والتكنولوجيا", "i": "💻", "k": "code,bug,python,javascript,react,api,كود,برمجة,خطأ,تطبيق"}, {"id": "fin", "en": "Accounting & Finance", "ar": "المحاسبة والمالية", "i": "📊", "k": "accounting,invoice,budget,tax,محاسبة,فاتورة,ميزانية,ضريبة,مالي"}, {"id": "design", "en": "Graphic Design", "ar": "التصميم الجرافيكي", "i": "🎨", "k": "logo,poster,brand,design,شعار,بوستر,هوية,تصميم"}, {"id": "write", "en": "Writing & Translation", "ar": "الكتابة والترجمة", "i": "✍️", "k": "write,article,translate,essay,اكتب,مقال,ترجم,ترجمة,نص"}, {"id": "sci", "en": "Science & Research", "ar": "العلوم والأبحاث", "i": "🔬", "k": "research,paper,experiment,hypothesis,بحث,علمي,تجربة,فرضية"}, {"id": "real", "en": "Construction & Real Estate", "ar": "الإنشاءات والعقارات", "i": "🏘️", "k": "property,real estate,villa,rent,عقار,فيلا,إيجار,بناء,مقاولات"}, {"id": "agri", "en": "Agriculture", "ar": "الزراعة", "i": "🌾", "k": "crop,farm,irrigation,plant,محصول,مزرعة,ري,زراعة,نبات"}, {"id": "ind", "en": "Industry", "ar": "الصناعة", "i": "🏭", "k": "factory,production,manufacturing,quality,مصنع,إنتاج,تصنيع,جودة"}, {"id": "hr", "en": "Human Resources", "ar": "الموارد البشرية", "i": "🧑‍🤝‍🧑", "k": "hiring,resume,cv,employee,interview,توظيف,سيرة ذاتية,موظف,مقابلة"}, {"id": "pm", "en": "Project Management", "ar": "إدارة المشاريع", "i": "🗂️", "k": "timeline,milestone,scrum,gantt,جدول زمني,مراحل,سكرم,إدارة مشروع"}, {"id": "prod", "en": "General Productivity", "ar": "الإنتاجية والمهام اليومية", "i": "✅", "k": "todo,schedule,plan my day,habit,مهام,جدول,روتين"}], "t": [{"id": "chat", "en": "AI Chat", "ar": "المحادثة الذكية", "i": "💬", "k": "chat,محادثة", "api": "text"}, {"id": "writer", "en": "AI Writer", "ar": "كاتب المحتوى", "i": "📝", "k": "article,write,مقال,اكتب", "api": "text"}, {"id": "image", "en": "AI Image", "ar": "توليد الصور", "i": "🖼️", "k": "generate image,draw,ارسم,ولد صورة", "api": "image"}, {"id": "vision", "en": "AI Vision", "ar": "تحليل الصور", "i": "👁️", "k": "analyze image,photo,حلل,صورة,مخطط", "api": "vision"}, {"id": "docs", "en": "AI Documents", "ar": "تحليل المستندات", "i": "📄", "k": "pdf,document,file,مستند,ملف", "api": "vision"}, {"id": "translator", "en": "AI Translator", "ar": "الترجمة", "i": "🌐", "k": "translate,ترجم,ترجمة", "api": "text"}, {"id": "summarizer", "en": "AI Summarizer", "ar": "التلخيص", "i": "📌", "k": "summarize,summary,لخص,تلخيص,ملخص", "api": "text"}, {"id": "code", "en": "AI Code Assistant", "ar": "مساعد البرمجة", "i": "🧩", "k": "code,bug,كود,برمجة,خطأ", "api": "text"}, {"id": "study", "en": "AI Study Assistant", "ar": "مساعد الدراسة", "i": "📚", "k": "explain lesson,exam,اشرح,درس,امتحان", "api": "text"}, {"id": "bizasst", "en": "AI Business Assistant", "ar": "مساعد الأعمال", "i": "📈", "k": "business plan,strategy,خطة,مشروع", "api": "text"}, {"id": "mktasst", "en": "AI Marketing Assistant", "ar": "مساعد التسويق", "i": "📣", "k": "marketing,campaign,تسويق,حملة", "api": "text"}, {"id": "data", "en": "AI Data Analyst", "ar": "محلل البيانات", "i": "🧮", "k": "data,csv,excel,chart,بيانات,جدول,تحليل", "api": "text"}, {"id": "slides", "en": "AI Presentation Assistant", "ar": "مساعد العروض", "i": "🖥️", "k": "presentation,slides,عرض,شرائح", "api": "text"}, {"id": "voice", "en": "AI Voice", "ar": "أدوات الصوت", "i": "🎙️", "k": "voice,audio,speech,صوت", "api": "audio"}]},S=D.s,T=D.t;
 let st={lang:'ar',theme:'auto',user:null,hist:[],saved:[],plan:'free'};
@@ -68,12 +83,12 @@ function renderChatLog(){
   const statusHtml=isSending?`<p class="mu" id="st">⏳ ${L('Calling AI backend…','جارٍ الاتصال بالخادم…')}</p>`:'';
   const listHtml=ordered.map(m=>{
     if(m.role==='user'){
-      return`<div class="msg-u"><div class="mu">${esc(m.meta||'')}</div><div><b>${esc(m.text)}</b></div>${m.file?`<div class="mu">📎 ${esc(m.file)}</div>`:''}</div>`;
+      return`<div class="msg-u"><div class="mu">${esc(m.meta||'')}</div><div><b>${esc(m.text)}</b></div>${m.file?`<div class="mu" style="margin-top:6px">📎 ${esc(m.file)}</div>`:''}</div>`;
     }
     if(m.error){
       return`<div class="warn">⚠️ ${esc(m.text)}</div>`;
     }
-    return`<div class="msg-a"><div>${esc(m.text)}</div><div class="row" style="margin-top:8px"><button class="b" onclick='saveReply(${JSON.stringify(m.prompt||"")}, ${JSON.stringify(m.spec||"عام")}, this)'>💾 ${L('Save','حفظ')}</button></div></div>`;
+    return`<div class="msg-a"><div>${esc(m.text)}</div><div class="row"><button class="b" onclick='saveReply(${JSON.stringify(m.prompt||"")}, ${JSON.stringify(m.spec||"عام")}, this)'>💾 ${L('Save','حفظ')}</button></div></div>`;
   }).join('');
   el.innerHTML=statusHtml+listHtml;
 }
@@ -81,7 +96,7 @@ function renderChatLog(){
 function saveReply(q,sp,btn){
   st.saved.unshift({q,i:'💾',meta:sp,t:Date.now()});
   save();
-  if(btn)btn.textContent='✓';
+  if(btn)btn.textContent='✓ '+L('Saved','تم الحفظ');
 }
 
 async function sendAssistantMsg(directQ=null,directFn=null){
@@ -127,7 +142,7 @@ async function sendAssistantMsg(directQ=null,directFn=null){
 
 const pages={
 '/'(){return`<div class="hero"><h1>NOVA AI</h1><p class="mu">Your AI, All in One Place.</p><p>${L('Welcome','أهلاً بك')} ${esc(st.user.name)} 👋</p></div>${boxH()}
-<div class="row" style="justify-content:center">${T.slice(0,6).map(t=>`<a class="b c" style="padding:6px 12px" href="#/tool/${t.id}">${t.i} ${N(t)}</a>`).join('')}</div>
+<div class="row" style="justify-content:center">${T.slice(0,6).map(t=>`<a class="b c" style="padding:7px 13px" href="#/tool/${t.id}">${t.i} ${N(t)}</a>`).join('')}</div>
 <h2>${L('Explore specialties','استكشف التخصصات')}</h2><div class="g">${S.slice(0,8).map(s=>card('/s/'+s.id,s.i,N(s))).join('')}</div>
 <h2>${L('Featured tools','أدوات مميزة')}</h2><div class="g">${T.slice(0,4).map(t=>card('/tool/'+t.id,t.i,N(t))).join('')}</div>
 <h2>${L('Recent chats','آخر المحادثات')}</h2>${list(st.hist.slice(0,3),L('No chats yet — send your first request above.','لا توجد محادثات — أرسل أول طلب بالأعلى.'))}
@@ -141,13 +156,13 @@ const pages={
 },
 '/specialties'(){return`<h1>${L('Specialties','التخصصات')}</h1><div class="g">${S.map(s=>card('/s/'+s.id,s.i,N(s))).join('')}</div>`},
 '/tools'(){return`<h1>AI Tools</h1><div class="g">${T.map(t=>card('/tool/'+t.id,t.i,N(t),`<span class="tag">${L('Needs API','يحتاج ربط API')}</span>`)).join('')}</div>`},
-'/history'(){return`<h1>${L('Chat history','سجل المحادثات')}</h1>${list(st.hist,L('Empty.','فارغ.'))}${st.hist.length?`<button class="b" onclick="st.hist=[];save();render()">🗑 ${L('Clear','مسح')}</button>`:''}`},
+'/history'(){return`<h1>${L('Chat history','سجل المحادثات')}</h1>${list(st.hist,L('Empty.','فارغ.'))}${st.hist.length?`<button class="b" style="margin-top:12px" onclick="st.hist=[];save();render()">🗑 ${L('Clear','مسح')}</button>`:''}`},
 '/saved'(){return`<h1>${L('Saved projects','المشاريع المحفوظة')}</h1>${list(st.saved,L('Empty.','فارغ.'))}`},
 '/profile'(){return`<h1>${L('Profile','الملف الشخصي')}</h1><div class="c"><b>${esc(st.user.name)}</b><div class="mu">${esc(st.user.email)}</div><p>${L('Interests','الاهتمامات')}: ${(st.user.interests||[]).map(i=>{const s=S.find(x=>x.id==i);return s?s.i+' '+N(s):''}).join('، ')||'—'}</p><div class="warn">${L('Local demo account stored in this browser only. Real auth needs Supabase.','حساب تجريبي محلي في هذا المتصفح فقط. المصادقة الفعلية تحتاج Supabase.')}</div><button class="b" onclick="st.user=null;save();location.hash='/landing'">${L('Log out','تسجيل الخروج')}</button></div>`},
-'/settings'(){return`<h1>${L('Settings','الإعدادات')}</h1><div class="c" style="display:grid;gap:10px;max-width:420px"><label>${L('Language','اللغة')}<select onchange="st.lang=this.value;save();render()"><option value=ar ${st.lang=='ar'?'selected':''}>العربية</option><option value=en ${st.lang=='en'?'selected':''}>English</option></select></label><label>${L('Theme','المظهر')}<select onchange="st.theme=this.value;save();render()"><option value=auto>Auto</option><option value=light ${st.theme=='light'?'selected':''}>${L('Light','نهاري')}</option><option value=dark ${st.theme=='dark'?'selected':''}>${L('Dark','ليلي')}</option></select></label><button class="b" onclick="if(confirm('?')){localStorage.removeItem('nova');location.reload()}">${L('Reset all local data','حذف كل البيانات المحلية')}</button></div>`},
+'/settings'(){return`<h1>${L('Settings','الإعدادات')}</h1><div class="c" style="display:grid;gap:12px;max-width:420px"><label>${L('Language','اللغة')}<select onchange="st.lang=this.value;save();render()"><option value=ar ${st.lang=='ar'?'selected':''}>العربية</option><option value=en ${st.lang=='en'?'selected':''}>English</option></select></label><label>${L('Theme','المظهر')}<select onchange="st.theme=this.value;save();render()"><option value=auto>Auto</option><option value=light ${st.theme=='light'?'selected':''}>${L('Light','نهاري')}</option><option value=dark ${st.theme=='dark'?'selected':''}>${L('Dark','ليلي')}</option></select></label><button class="b" onclick="if(confirm('?')){localStorage.removeItem('nova');location.reload()}">${L('Reset all local data','حذف كل البيانات المحلية')}</button></div>`},
 '/plan'(){const p=(n,a)=>`<div class="c"><h2 style="margin-top:0">${n}</h2><ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>${st.plan==n.toLowerCase().split(' ')[0]?`<span class="tag">${L('Current','الحالية')}</span>`:''}</div>`;return`<h1>${L('Plans','الخطط')}</h1><div class="g" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">${p('FREE',[L('Basic tools','الأدوات الأساسية'),L('Limited saved projects','عدد محدود من المشاريع'),L('Adjustable usage limits','حدود استخدام قابلة للتعديل')])}${p('PRO',[L('Higher limits','حدود أعلى'),L('Advanced tools when available','أدوات متقدمة عند توفرها'),L('Extended experience','تجربة موسعة')])}</div><div class="warn">${L('No payments or prices yet — the plan structure is ready for a future billing integration.','لا توجد مدفوعات أو أسعار الآن — البنية جاهزة لربط الدفع لاحقاً.')}</div>`},
 };
-function list(a,e){return a.length?`<div class="g">${a.map(h=>`<div class="c"><b>${h.i||'💬'} ${esc(h.q.slice(0,60))}</b><div class="mu">${esc(h.meta||'')} · ${new Date(h.t).toLocaleDateString()}</div></div>`).join('')}</div>`:`<p class="mu">${e}</p>`}
+function list(a,e){return a.length?`<div class="g">${a.map(h=>`<div class="c"><b>${h.i||'💬'} ${esc(h.q.slice(0,60))}</b><div class="mu" style="margin-top:4px">${esc(h.meta||'')} · ${new Date(h.t).toLocaleDateString()}</div></div>`).join('')}</div>`:`<p class="mu">${e}</p>`}
 function toolPage(id){const t=T.find(x=>x.id==id);if(!t)return'<h1>404</h1>';return`<h1>${t.i} ${N(t)}</h1><div class="warn">${L('Requires','يتطلب')}: ${API[t.api]} (${L('via secure backend','عبر خادم آمن')})</div><div class="box"><textarea id="q" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();go()}" placeholder="${L('Describe the task…','صف المهمة…')}"></textarea><button class="pri" onclick="go()">${L('Run','تشغيل')}</button></div>`}
 function specPage(id){const s=S.find(x=>x.id==id);if(!s)return'<h1>404</h1>';const ts=T.filter(t=>sc(s.k,t.k)||['chat','vision','docs','summarizer'].includes(t.id)).slice(0,6);return`<h1>${s.i} ${N(s)}</h1><p class="mu">${s.k.split(',').slice(0,6).join(' · ')}</p>${boxH()}<h2>${L('Suggested tools','أدوات مقترحة')}</h2><div class="g">${ts.map(t=>card('/tool/'+t.id,t.i,N(t))).join('')}</div>`}
 function authPage(m){return`<main><form onsubmit="event.preventDefault();auth(this,'${m}')"><h1>${m=='login'?L('Log in','تسجيل الدخول'):L('Sign up','إنشاء حساب')}</h1>${m=='signup'?`<input name=name required placeholder="${L('Name','الاسم')}">`:''}<input name=email type=email required placeholder="Email"><input name=pw type=password required minlength=6 placeholder="${L('Password','كلمة المرور')}"><button class="pri">${L('Continue','متابعة')}</button><div class="warn">${L('Demo only: stored locally, no server.','تجريبي فقط: يُحفظ محلياً بدون خادم.')}</div><a href="#/${m=='login'?'signup':'login'}">${m=='login'?L('Create account','إنشاء حساب'):L('I have an account','لدي حساب')}</a></form></main>`}
@@ -264,13 +279,13 @@ addEventListener('hashchange',render);render();
     const box = document.createElement("div");
     box.id = "nova-img-gen-box";
     box.style.cssText =
-      "max-width:680px;margin:18px auto 30px;padding:14px;border-radius:18px;background:var(--card,#221f36);border:1px solid var(--bd,#352f55);";
+      "max-width:720px;margin:18px auto 32px;padding:15px;border-radius:20px;background:var(--card,#221f36);border:1px solid var(--bd,#352f55);box-shadow:0 4px 16px rgba(23,21,37,.05);";
 
     box.innerHTML = `
       <div style="font-weight:700;margin-bottom:8px;">توليد صورة (AI Image)</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <input id="nova-img-prompt" type="text" placeholder="اكتب وصف الصورة هنا... مثال: فيلا حديثة بإضاءة غروب" style="flex:1;min-width:200px;padding:10px 12px;border-radius:12px;border:1px solid var(--bd,#352f55);background:var(--bg,#171525);color:var(--tx,#f4f2ff);" />
-        <button id="nova-img-btn" type="button" style="padding:10px 16px;border:0;border-radius:12px;background:var(--p,#7650D8);color:#fff;font-weight:700;cursor:pointer;">توليد</button>
+        <button id="nova-img-btn" type="button" style="padding:10px 18px;border:0;border-radius:12px;background:var(--p,#7650D8);color:#fff;font-weight:700;cursor:pointer;">توليد</button>
       </div>
       <div id="nova-img-status" style="margin-top:8px;font-size:13px;opacity:0.85;"></div>
       <div id="nova-img-result" style="margin-top:10px;"></div>
