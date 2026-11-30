@@ -25,11 +25,15 @@ export default async function handler(req, res) {
       return res.end(JSON.stringify({ error: "اكتب وصف الصورة أولاً" }));
     }
 
-    let englishPrompt = rawPrompt;
-    if (/[\u0600-\u06FF]/.test(rawPrompt)) {
+    const cleanedArabic = rawPrompt
+      .replace(/^(بدي|اريد|أريد|اعطني|أعطني|هات)\s+(صورة|رسم|صورة\s+لـ?|رسم\s+لـ?)\s*/i, "")
+      .trim() || rawPrompt;
+
+    let englishPrompt = cleanedArabic;
+    if (/[\u0600-\u06FF]/.test(cleanedArabic)) {
       try {
         const trResp = await fetch(
-          `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&q=${encodeURIComponent(rawPrompt)}`
+          `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&q=${encodeURIComponent(cleanedArabic)}`
         );
         if (trResp.ok) {
           const trData = await trResp.json();
@@ -43,10 +47,19 @@ export default async function handler(req, res) {
       } catch (_) {}
     }
 
-    const isLogo = /logo|شعار|icon|brand|براند/i.test(`${rawPrompt} ${englishPrompt}`);
-    const finalPrompt = isLogo
-      ? `Minimalist modern flat vector logo emblem for ${englishPrompt}, clean geometric icon in center, bold shapes, centered composition, solid dark background, crisp edges, professional branding`
-      : `${englishPrompt}, clear subject, sharp focus, balanced lighting, clean composition, high detail`;
+    const combinedText = `${rawPrompt} ${englishPrompt}`;
+    const isLogo = /\b(logo|icon|brand|emblem)\b|شعار|هوية|براند/i.test(combinedText);
+    const isConstruction =
+      /\b(under construction|construction|house|building|villa|concrete|rebar|scaffolding|architecture|facade)\b|قيد البناء|بناء|اعمار|إعمار|دار|بيت|فيلا|خرسانة|معماري|واجهة/i.test(
+        combinedText
+      );
+
+    let finalPrompt = `${englishPrompt}, realistic photography, clear subject, sharp focus, balanced lighting, high detail, no people portrait, no text`;
+    if (isLogo) {
+      finalPrompt = `Minimalist modern flat vector logo emblem for ${englishPrompt}, clean geometric icon in center, bold shapes, centered composition, solid dark background, crisp edges, professional branding`;
+    } else if (isConstruction) {
+      finalPrompt = `${englishPrompt}, architectural construction site photography, concrete columns and slabs, steel rebar, scaffolding, raw building materials, natural daylight, wide architectural view, no human portrait, no watermark`;
+    }
 
     const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -75,7 +88,6 @@ export default async function handler(req, res) {
           let imgBuffer = Buffer.from(await resp.arrayBuffer());
           let finalMime = contentType;
 
-          // محاولة قص الشريط السفلي لإزالة العلامة المائية إن توفرت مكتبة sharp
           try {
             const sharpMod = await import("sharp");
             const sharp = sharpMod.default || sharpMod;
