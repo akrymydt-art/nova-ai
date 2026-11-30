@@ -31,58 +31,72 @@ export default async function handler(req, res) {
       return res.end(JSON.stringify({ error: "اكتب وصف الصورة أولاً" }));
     }
 
-    const models = [
-      "black-forest-labs/FLUX.1-schnell",
-      "stabilityai/stable-diffusion-xl-base-1.0",
+    const attempts = [
+      {
+        url: "https://router.huggingface.co/nebius/v1/images/generations",
+        payload: { model: "black-forest-labs/flux-schnell", prompt, n: 1, size: "1024x1024" },
+      },
+      {
+        url: "https://router.huggingface.co/together/v1/images/generations",
+        payload: { model: "black-forest-labs/FLUX.1-schnell", prompt, n: 1, size: "1024x1024" },
+      },
+      {
+        url: "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-dev",
+        payload: { inputs: prompt },
+      },
+      {
+        url: "https://router.huggingface.co/hf-inference/models/stabilityai/stable-diffusion-3.5-large",
+        payload: { inputs: prompt },
+      },
     ];
 
-    let lastError = "تعذر توليد الصورة";
+    let lastReason = "";
 
-    for (const model of models) {
-      const resp = await fetch("https://router.huggingface.co/v1/images/generations", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${HF_TOKEN}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model,
-          prompt,
-          n: 1,
-          size: "1024x1024",
-        }),
-      });
-
-      const text = await resp.text();
-      let data = null;
+    for (const item of attempts) {
       try {
-        data = JSON.parse(text);
-      } catch (_) {}
+        const resp = await fetch(item.url, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${HF_TOKEN}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(item.payload),
+        });
 
-      if (resp.ok && data) {
-        const b64 = data?.data?.[0]?.b64_json;
-        if (b64) {
-          return res.end(JSON.stringify({ imageUrl: `data:image/png;base64,${b64}` }));
+        const contentType = resp.headers.get("content-type") || "";
+        if (resp.ok && contentType.startsWith("image/")) {
+          const bytes = new Uint8Array(await resp.arrayBuffer());
+          let bin = "";
+          for (let i = 0; i < bytes.length; i++) {
+            bin += String.fromCharCode(bytes[i]);
+          }
+          const b64 = btoa(bin);
+          return res.end(JSON.stringify({ imageUrl: `data:${contentType};base64,${b64}` }));
         }
-        const url = data?.data?.[0]?.url;
-        if (url) {
-          return res.end(JSON.stringify({ imageUrl: url }));
+
+        const text = await resp.text();
+        if (resp.ok) {
+          try {
+            const json = JSON.parse(text);
+            const b64 = json?.data?.[0]?.b64_json;
+            if (b64) {
+              return res.end(JSON.stringify({ imageUrl: `data:image/png;base64,${b64}` }));
+            }
+            const url = json?.data?.[0]?.url;
+            if (url) {
+              return res.end(JSON.stringify({ imageUrl: url }));
+            }
+          } catch (_) {}
         }
-      }
 
-      lastError =
-        data?.error?.message ||
-        data?.error ||
-        text.slice(0, 220) ||
-        `HTTP ${resp.status}`;
-
-      if (resp.status !== 400 && resp.status !== 404 && resp.status !== 422) {
-        break;
+        lastReason = `${item.url.split("/")[3]} (${resp.status}): ${text.slice(0, 120)}`;
+      } catch (e) {
+        lastReason = `${item.url.split("/")[3]}: ${e?.message || "err"}`;
       }
     }
 
     res.statusCode = 502;
-    return res.end(JSON.stringify({ error: lastError }));
+    return res.end(JSON.stringify({ error: lastReason || "تعذر التوليد من جميع المزودات" }));
   } catch (err) {
     res.statusCode = 500;
     return res.end(JSON.stringify({ error: err?.message || "خطأ داخلي في السيرفر" }));
