@@ -6,10 +6,14 @@ export default async function handler(req, res) {
     return res.end(JSON.stringify({ error: "Method not allowed" }));
   }
 
-  const KEY = process.env.GEMINI_API_KEY;
-  if (!KEY) {
+  const HF_TOKEN = process.env.HF_TOKEN;
+  if (!HF_TOKEN) {
     res.statusCode = 503;
-    return res.end(JSON.stringify({ error: "GEMINI_API_KEY is not set in Vercel" }));
+    return res.end(
+      JSON.stringify({
+        error: "أضف متغير البيئة المجاني HF_TOKEN في إعدادات Vercel أولاً.",
+      })
+    );
   }
 
   try {
@@ -32,70 +36,47 @@ export default async function handler(req, res) {
 
     const isLogo = /شعار|logo|icon/i.test(rawPrompt);
     const finalPrompt = isLogo
-      ? `Clean modern minimalist vector app logo design, geometric mark, no human face, no portrait, crisp background. Request: ${rawPrompt}`
+      ? `Clean modern minimalist vector app logo design, geometric icon, sharp edges, no human face, no portrait, solid clean background. Prompt: ${rawPrompt}`
       : rawPrompt;
 
-    let lastErr = "تعذر توليد الصورة من Gemini. تأكد أن حساب API يدعم نماذج توليد الصور.";
+    const models = [
+      "black-forest-labs/FLUX.1-schnell",
+      "stabilityai/stable-diffusion-xl-base-1.0",
+    ];
 
-    // 1) محاولة Imagen 3
-    try {
-      const r1 = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${encodeURIComponent(KEY)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            instances: [{ prompt: finalPrompt }],
-            parameters: { sampleCount: 1 },
-          }),
-        }
-      );
-      const raw1 = await r1.text();
-      let d1 = {};
+    let lastErr = "تعذر توليد الصورة حالياً، جرّب مرة أخرى بعد قليل.";
+
+    for (const model of models) {
       try {
-        d1 = JSON.parse(raw1);
-      } catch (_) {}
-
-      const b64 = d1.predictions?.[0]?.bytesBase64Encoded;
-      const mime = d1.predictions?.[0]?.mimeType || "image/png";
-      if (r1.ok && b64) {
-        return res.end(JSON.stringify({ imageUrl: `data:${mime};base64,${b64}` }));
-      }
-      if (d1.error?.message) lastErr = d1.error.message;
-    } catch (e1) {
-      lastErr = e1.message || lastErr;
-    }
-
-    // 2) محاولة gemini-2.5-flash-image
-    try {
-      const r2 = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(KEY)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: finalPrompt }] }],
-            generationConfig: { responseModalities: ["IMAGE", "TEXT"] },
-          }),
-        }
-      );
-      const raw2 = await r2.text();
-      let d2 = {};
-      try {
-        d2 = JSON.parse(raw2);
-      } catch (_) {}
-
-      const parts = d2.candidates?.[0]?.content?.parts || [];
-      const imgPart = parts.find((p) => p.inlineData && p.inlineData.data);
-      if (r2.ok && imgPart) {
-        const mime2 = imgPart.inlineData.mimeType || "image/png";
-        return res.end(
-          JSON.stringify({ imageUrl: `data:${mime2};base64,${imgPart.inlineData.data}` })
+        const resp = await fetch(
+          `https://router.huggingface.co/hf-inference/models/${model}`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${HF_TOKEN}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ inputs: finalPrompt }),
+          }
         );
+
+        const contentType = resp.headers.get("content-type") || "";
+        if (resp.ok && contentType.startsWith("image/")) {
+          const arrBuf = await resp.arrayBuffer();
+          const b64 = Buffer.from(arrBuf).toString("base64");
+          return res.end(JSON.stringify({ imageUrl: `data:${contentType};base64,${b64}` }));
+        }
+
+        const errText = await resp.text();
+        try {
+          const errJson = JSON.parse(errText);
+          if (errJson.error) lastErr = errJson.error;
+        } catch (_) {
+          if (errText) lastErr = errText.slice(0, 200);
+        }
+      } catch (e) {
+        lastErr = e?.message || lastErr;
       }
-      if (d2.error?.message) lastErr = d2.error.message;
-    } catch (e2) {
-      lastErr = e2.message || lastErr;
     }
 
     res.statusCode = 502;
