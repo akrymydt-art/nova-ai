@@ -113,4 +113,236 @@ function saveReply(q,sp,btn){
 
 async function sendAssistantMsg(directQ=null,directFn=null){
   if(isSending)return;
-  const el
+  const el=document.getElementById('q');
+  const q=(directQ!==null?directQ:(el?el.value:'')).trim();
+  if(!q)return;
+
+  const fn=directFn!==null?directFn:(file?file.name:'');
+  if(el){el.value='';el.focus();}
+  file=null;
+  const fEl=document.getElementById('f');if(fEl)fEl.value='';
+  const fnEl=document.getElementById('fn');if(fnEl)fnEl.textContent='';
+
+  const r=route(q);
+  const sp=r.s?N(r.s):L('General','عام');
+  const metaLabel=`${L('Smart Router detected','تم التعرف على')}: ${r.s?r.s.i+' ':''}${sp} → ${r.t.i} ${N(r.t)}`;
+
+  chatMsgs.push({role:'user',text:q,meta:metaLabel,file:fn,t:Date.now()});
+  st.chat=chatMsgs;
+  st.hist.unshift({q,i:r.s?r.s.i:'💬',meta:sp+' → '+r.t.en,t:Date.now()});
+  save();
+
+  isSending=true;
+  const sendBtn=document.getElementById('sendBtn');
+  if(sendBtn)sendBtn.disabled=true;
+  renderChatLog();
+
+  const historyContext=chatMsgs.slice(-6).map(m=>`${m.role==='user'?'User':'Assistant'}: ${m.text}`).join('\n');
+  const sys=`Focus: ${sp}. Tool: ${r.t.en}.${fn?' Attached file: '+fn+'.':''} Keep responses concise and direct.\nRecent conversation:\n${historyContext}`;
+
+  try{
+    const a=await askAI(q,sys);
+    chatMsgs.push({role:'assistant',text:a,prompt:q,spec:sp,t:Date.now()});
+  }catch(e){
+    const msg=e.message=='no-backend'||e.message=='Failed to fetch'?L('No AI backend is connected in this preview.','لا يوجد خادم ذكاء اصطناعي متصل حالياً.'):e.message;
+    chatMsgs.push({role:'assistant',text:msg,error:true,t:Date.now()});
+  }finally{
+    st.chat=chatMsgs;
+    save();
+    isSending=false;
+    if(sendBtn)sendBtn.disabled=false;
+    renderChatLog();
+  }
+}
+
+const pages={
+'/'(){return`<div class="hero"><h1>NOVA AI</h1><p class="mu">Your AI, All in One Place.</p><p>${L('Welcome','أهلاً بك')} ${esc(st.user.name)} 👋</p></div>${boxH()}
+<div class="row" style="justify-content:center">${T.slice(0,6).map(t=>`<a class="b c" style="padding:7px 13px" href="#/tool/${t.id}">${t.i} ${N(t)}</a>`).join('')}</div>
+<h2>${L('Explore specialties','استكشف التخصصات')}</h2><div class="g">${S.slice(0,8).map(s=>card('/s/'+s.id,s.i,N(s))).join('')}</div>
+<h2>${L('Featured tools','أدوات مميزة')}</h2><div class="g">${T.slice(0,4).map(t=>card('/tool/'+t.id,t.i,N(t))).join('')}</div>
+<h2>${L('Recent chats','آخر المحادثات')}</h2>${list(st.hist.slice(0,3),L('No chats yet — send your first request above.','لا توجد محادثات — أرسل أول طلب بالأعلى.'))}
+<h2>${L('Saved projects','المشاريع المحفوظة')}</h2>${list(st.saved.slice(0,3),L('Nothing saved yet.','لا شيء محفوظ بعد.'))}`},
+'/assistant'(){
+  const pendingQ=sessionStorage.q||'';
+  const pendingF=sessionStorage.f||'';
+  if(pendingQ){sessionStorage.removeItem('q');sessionStorage.removeItem('f');setTimeout(()=>sendAssistantMsg(pendingQ,pendingF),0);}
+  else{setTimeout(()=>renderChatLog(),0);}
+  return`<div class="chat-head"><h1>${L('Smart Assistant','المساعد الذكي')}</h1><button class="b" onclick="clearCurrentChat()">🗑 ${L('Clear chat','مسح المحادثة')}</button></div>${boxH('',true)}<div id="chatLog" class="chat-thread"></div>`;
+},
+'/specialties'(){return`<h1>${L('Specialties','التخصصات')}</h1><div class="g">${S.map(s=>card('/s/'+s.id,s.i,N(s))).join('')}</div>`},
+'/tools'(){return`<h1>AI Tools</h1><div class="g">${T.map(t=>card('/tool/'+t.id,t.i,N(t),`<span class="tag">${L('Needs API','يحتاج ربط API')}</span>`)).join('')}</div>`},
+'/history'(){return`<h1>${L('Chat history','سجل المحادثات')}</h1>${list(st.hist,L('Empty.','فارغ.'))}${st.hist.length?`<button class="b" style="margin-top:12px" onclick="st.hist=[];save();render()">🗑 ${L('Clear','مسح')}</button>`:''}`},
+'/saved'(){return`<h1>${L('Saved projects','المشاريع المحفوظة')}</h1>${list(st.saved,L('Empty.','فارغ.'))}`},
+'/profile'(){return`<h1>${L('Profile','الملف الشخصي')}</h1><div class="c"><b>${esc(st.user.name)}</b><div class="mu">${esc(st.user.email)}</div><p>${L('Interests','الاهتمامات')}: ${(st.user.interests||[]).map(i=>{const s=S.find(x=>x.id==i);return s?s.i+' '+N(s):''}).join('، ')||'—'}</p><div class="warn">${L('Local demo account stored in this browser only. Real auth needs Supabase.','حساب تجريبي محلي في هذا المتصفح فقط. المصادقة الفعلية تحتاج Supabase.')}</div><button class="b" onclick="st.user=null;save();location.hash='/landing'">${L('Log out','تسجيل الخروج')}</button></div>`},
+'/settings'(){return`<h1>${L('Settings','الإعدادات')}</h1><div class="c" style="display:grid;gap:12px;max-width:420px"><label>${L('Language','اللغة')}<select onchange="st.lang=this.value;save();render()"><option value=ar ${st.lang=='ar'?'selected':''}>العربية</option><option value=en ${st.lang=='en'?'selected':''}>English</option></select></label><label>${L('Theme','المظهر')}<select onchange="st.theme=this.value;save();render()"><option value=auto>Auto</option><option value=light ${st.theme=='light'?'selected':''}>${L('Light','نهاري')}</option><option value=dark ${st.theme=='dark'?'selected':''}>${L('Dark','ليلي')}</option></select></label><button class="b" onclick="if(confirm('?')){localStorage.removeItem('nova');location.reload()}">${L('Reset all local data','حذف كل البيانات المحلية')}</button></div>`},
+'/plan'(){const p=(n,a)=>`<div class="c"><h2 style="margin-top:0">${n}</h2><ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>${st.plan==n.toLowerCase().split(' ')[0]?`<span class="tag">${L('Current','الحالية')}</span>`:''}</div>`;return`<h1>${L('Plans','الخطط')}</h1><div class="g" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">${p('FREE',[L('Basic tools','الأدوات الأساسية'),L('Limited saved projects','عدد محدود من المشاريع'),L('Adjustable usage limits','حدود استخدام قابلة للتعديل')])}${p('PRO',[L('Higher limits','حدود أعلى'),L('Advanced tools when available','أدوات متقدمة عند توفرها'),L('Extended experience','تجربة موسعة')])}</div><div class="warn">${L('No payments or prices yet — the plan structure is ready for a future billing integration.','لا توجد مدفوعات أو أسعار الآن — البنية جاهزة لربط الدفع لاحقاً.')}</div>`},
+};
+function list(a,e){return a.length?`<div class="g">${a.map(h=>`<div class="c"><b>${h.i||'💬'} ${esc(h.q.slice(0,60))}</b><div class="mu" style="margin-top:4px">${esc(h.meta||'')} · ${new Date(h.t).toLocaleDateString()}</div></div>`).join('')}</div>`:`<p class="mu">${e}</p>`}
+function toolPage(id){const t=T.find(x=>x.id==id);if(!t)return'<h1>404</h1>';return`<h1>${t.i} ${N(t)}</h1><div class="warn">${L('Requires','يتطلب')}: ${API[t.api]} (${L('via secure backend','عبر خادم آمن')})</div><div class="box"><textarea id="q" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();go()}" placeholder="${L('Describe the task…','صف المهمة…')}"></textarea><button class="pri" onclick="go()">${L('Run','تشغيل')}</button></div>`}
+function specPage(id){const s=S.find(x=>x.id==id);if(!s)return'<h1>404</h1>';const ts=T.filter(t=>sc(s.k,t.k)||['chat','vision','docs','summarizer'].includes(t.id)).slice(0,6);return`<h1>${s.i} ${N(s)}</h1><p class="mu">${s.k.split(',').slice(0,6).join(' · ')}</p>${boxH()}<h2>${L('Suggested tools','أدوات مقترحة')}</h2><div class="g">${ts.map(t=>card('/tool/'+t.id,t.i,N(t))).join('')}</div>`}
+function authPage(m){return`<main><form onsubmit="event.preventDefault();auth(this,'${m}')"><h1>${m=='login'?L('Log in','تسجيل الدخول'):L('Sign up','إنشاء حساب')}</h1>${m=='signup'?`<input name=name required placeholder="${L('Name','الاسم')}">`:''}<input name=email type=email required placeholder="Email"><input name=pw type=password required minlength=6 placeholder="${L('Password','كلمة المرور')}"><button class="pri">${L('Continue','متابعة')}</button><div class="warn">${L('Demo only: stored locally, no server.','تجريبي فقط: يُحفظ محلياً بدون خادم.')}</div><a href="#/${m=='login'?'signup':'login'}">${m=='login'?L('Create account','إنشاء حساب'):L('I have an account','لدي حساب')}</a></form></main>`}
+function auth(f,m){const d=new FormData(f);st.user={name:d.get('name')||String(d.get('email')).split('@')[0],email:d.get('email'),interests:st.user?.interests||[]};save();location.hash=m=='signup'?'/onboarding':'/'}
+function onboard(){return`<main><h1>${L('Pick your specialties','اختر تخصصاتك')}</h1><div class="g">${S.map(s=>`<label class="c"><input type=checkbox value="${s.id}" style="width:auto"> ${s.i} ${N(s)}</label>`).join('')}</div><p><button class="pri" onclick="st.user.interests=[...document.querySelectorAll('input:checked')].map(i=>i.value);save();location.hash='/'">${L('Start','ابدأ')}</button></p></main>`}
+function landing(){return`<main><div class="hero"><h1>NOVA AI</h1><p style="font-size:20px">Your AI, All in One Place.</p><p class="mu">${L('20 specialties, 14 AI tools, one smart assistant that routes your request.','20 تخصصاً و14 أداة ذكاء اصطناعي ومساعد واحد يوجّه طلبك للأداة الأنسب.')}</p><p><a class="pri" style="text-decoration:none;display:inline-block" href="#/signup">${L('Get started','ابدأ الآن')}</a> <a class="b" href="#/login">${L('Log in','دخول')}</a></p></div><div class="g">${S.slice(0,8).map(s=>`<div class="c"><div class="ic">${s.i}</div>${N(s)}</div>`).join('')}</div></main>`}
+function render(){const r=document.documentElement;r.lang=st.lang;r.dir=st.lang=='ar'?'rtl':'ltr';st.theme=='auto'?r.removeAttribute('data-theme'):r.setAttribute('data-theme',st.theme);
+let h=location.hash.slice(1)||'/';const pub=['/landing','/login','/signup'];if(!st.user&&!pub.includes(h)){h='/landing'}
+let body;if(h=='/landing')body=landing();else if(h=='/login'||h=='/signup')body=authPage(h.slice(1));else if(h=='/onboarding')body=onboard();else{
+const m=h.match(/^\/(s|tool)\/(.+)$/);body=`<main>${m?(m[1]=='s'?specPage(m[2]):toolPage(m[2])):(pages[h]||(()=>'<h1>404</h1>'))()}</main>`}
+const showNav=st.user&&!pub.includes(h)&&h!='/onboarding';
+document.getElementById('app').innerHTML=(showNav?`<nav><span class="logo">NOVA AI</span>${nav.map(n=>`<a href="#${n[0]}" class="${n[0]==h?'on':''}">${n[1]}</a>`).join('')}</nav>`:'')+body;
+if(h.startsWith('/assistant')||h=='/'||h.startsWith('/s/')||h.startsWith('/tool/'))window.scrollTo(0,0)}
+addEventListener('hashchange',render);render();
+</script>
+<script>
+(function () {
+  window.__novaAttachedImage = null;
+
+  function fileToCompressedBase64(file, maxSide = 1280, quality = 0.82) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxSide || height > maxSide) {
+            if (width >= height) {
+              height = Math.round((height * maxSide) / width);
+              width = maxSide;
+            } else {
+              width = Math.round((width * maxSide) / height);
+              height = maxSide;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL("image/jpeg", quality);
+          resolve({
+            imageBase64: dataUrl.split(",")[1],
+            mimeType: "image/jpeg",
+          });
+        };
+        img.onerror = reject;
+        img.src = reader.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  document.addEventListener("change", async (e) => {
+    const input = e.target;
+    if (!input || input.type !== "file" || !input.files || !input.files[0]) return;
+    const file = input.files[0];
+    if (file.type.startsWith("image/")) {
+      try {
+        window.__novaAttachedImage = await fileToCompressedBase64(file);
+      } catch (_) {
+        window.__novaAttachedImage = null;
+      }
+    } else {
+      window.__novaAttachedImage = null;
+    }
+  });
+
+  const origFetch = window.fetch.bind(window);
+  window.fetch = async function (resource, init = {}) {
+    const url = typeof resource === "string" ? resource : resource?.url || "";
+    if (url.includes("/api/ai") && init && typeof init.body === "string" && window.__novaAttachedImage) {
+      try {
+        const parsed = JSON.parse(init.body);
+        parsed.imageBase64 = window.__novaAttachedImage.imageBase64;
+        parsed.mimeType = window.__novaAttachedImage.mimeType;
+        init = { ...init, body: JSON.stringify(parsed) };
+      } catch (_) {}
+    }
+    const response = await origFetch(resource, init);
+    if (url.includes("/api/ai")) {
+      window.__novaAttachedImage = null;
+    }
+    return response;
+  };
+})();
+</script>
+<script>
+(function () {
+  window.novaGenerateImage = async function (promptText) {
+    const cleanPrompt = (promptText || "").trim();
+    if (!cleanPrompt) throw new Error("اكتب وصفاً للصورة أولاً");
+    const res = await fetch("/api/image", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: cleanPrompt }),
+    });
+    const raw = await res.text();
+    let data = {};
+    try {
+      data = JSON.parse(raw);
+    } catch (_) {
+      throw new Error(raw || "رد غير متوقع من الخادم");
+    }
+    if (!res.ok || !data.imageUrl) {
+      throw new Error(data.error || "تعذر توليد الصورة");
+    }
+    return data.imageUrl;
+  };
+
+  function mountImageGenBox() {
+    if (document.getElementById("nova-img-gen-box")) return;
+    const box = document.createElement("div");
+    box.id = "nova-img-gen-box";
+    box.style.cssText =
+      "max-width:720px;margin:18px auto 32px;padding:15px;border-radius:20px;background:var(--card,#221f36);border:1px solid var(--bd,#352f55);box-shadow:0 4px 16px rgba(23,21,37,.05);";
+
+    box.innerHTML = `
+      <div style="font-weight:700;margin-bottom:8px;">توليد صورة (AI Image)</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input id="nova-img-prompt" type="text" placeholder="اكتب وصف الصورة هنا... مثال: فيلا حديثة بإضاءة غروب" style="flex:1;min-width:200px;padding:10px 12px;border-radius:12px;border:1px solid var(--bd,#352f55);background:var(--bg,#171525);color:var(--tx,#f4f2ff);" />
+        <button id="nova-img-btn" type="button" style="padding:10px 18px;border:0;border-radius:12px;background:var(--p,#7650D8);color:#fff;font-weight:700;cursor:pointer;">توليد</button>
+      </div>
+      <div id="nova-img-status" style="margin-top:8px;font-size:13px;opacity:0.85;"></div>
+      <div id="nova-img-result" style="margin-top:10px;"></div>
+    `;
+
+    document.body.appendChild(box);
+
+    const inputEl = document.getElementById("nova-img-prompt");
+    const btnEl = document.getElementById("nova-img-btn");
+    const statusEl = document.getElementById("nova-img-status");
+    const resultEl = document.getElementById("nova-img-result");
+
+    btnEl.addEventListener("click", async () => {
+      const prompt = inputEl.value.trim();
+      if (!prompt) {
+        statusEl.textContent = "يرجى كتابة وصف للصورة أولاً.";
+        return;
+      }
+      btnEl.disabled = true;
+      statusEl.textContent = "جاري توليد الصورة...";
+      resultEl.innerHTML = "";
+
+      try {
+        const imageUrl = await window.novaGenerateImage(prompt);
+        statusEl.textContent = "تم توليد الصورة بنجاح:";
+        resultEl.innerHTML = `
+          <img src="${imageUrl}" alt="Generated" style="max-width:100%;border-radius:14px;display:block;margin-bottom:8px;" />
+          <a href="${imageUrl}" download="nova-ai-image.png" style="display:inline-block;padding:8px 14px;border-radius:10px;background:var(--p,#7650D8);color:#fff;text-decoration:none;font-size:13px;font-weight:700;">تحميل الصورة</a>
+        `;
+      } catch (err) {
+        statusEl.textContent = "تنبيه: " + (err.message || "حدث خطأ أثناء التوليد");
+      } finally {
+        btnEl.disabled = false;
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountImageGenBox);
+  } else {
+    mountImageGenBox();
+  }
+})();
+</script>
+</body></html>
