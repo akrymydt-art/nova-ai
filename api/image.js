@@ -39,32 +39,42 @@ export default async function handler(req, res) {
       ? `Clean modern minimalist vector app logo design, geometric icon, sharp edges, no human face, no portrait, solid clean background. Prompt: ${rawPrompt}`
       : rawPrompt;
 
-    const models = [
-      "black-forest-labs/FLUX.1-schnell",
-      "stabilityai/stable-diffusion-xl-base-1.0",
+    const endpoints = [
+      "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell",
+      "https://router.huggingface.co/nebius/v1/images/generations",
     ];
 
     let lastErr = "تعذر توليد الصورة حالياً، جرّب مرة أخرى بعد قليل.";
 
-    for (const model of models) {
+    for (const url of endpoints) {
       try {
-        const resp = await fetch(
-          `https://router.huggingface.co/hf-inference/models/${model}`,
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${HF_TOKEN}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ inputs: finalPrompt }),
-          }
-        );
+        const isOpenAiCompat = url.endsWith("/images/generations");
+        const resp = await fetch(url, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${HF_TOKEN}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(
+            isOpenAiCompat
+              ? { model: "black-forest-labs/flux-schnell", prompt: finalPrompt, n: 1, size: "1024x1024" }
+              : { inputs: finalPrompt }
+          ),
+        });
 
         const contentType = resp.headers.get("content-type") || "";
         if (resp.ok && contentType.startsWith("image/")) {
           const arrBuf = await resp.arrayBuffer();
           const b64 = Buffer.from(arrBuf).toString("base64");
           return res.end(JSON.stringify({ imageUrl: `data:${contentType};base64,${b64}` }));
+        }
+
+        if (resp.ok && contentType.includes("application/json")) {
+          const data = await resp.json();
+          const b64 = data?.data?.[0]?.b64_json;
+          if (b64) {
+            return res.end(JSON.stringify({ imageUrl: `data:image/png;base64,${b64}` }));
+          }
         }
 
         const errText = await resp.text();
