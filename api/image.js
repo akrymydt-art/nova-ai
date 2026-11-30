@@ -14,57 +14,53 @@ export default async function handler(req, res) {
 
   try {
     let body = req.body;
-    if (typeof body === "string") {
+    if (!body) {
+      const chunks = [];
+      for await (const chunk of req) {
+        chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
+      }
+      const raw = Buffer.concat(chunks).toString("utf8");
+      body = raw ? JSON.parse(raw) : {};
+    } else if (typeof body === "string") {
       body = body ? JSON.parse(body) : {};
     }
-    const prompt = String(body?.prompt || "").trim();
+
+    const prompt = String(body?.prompt || body?.inputs || body?.text || "").trim();
     if (!prompt) {
       res.statusCode = 400;
       return res.end(JSON.stringify({ error: "اكتب وصف الصورة أولاً" }));
     }
 
-    const models = [
-      "stabilityai/stable-diffusion-xl-base-1.0",
-      "runwayml/stable-diffusion-v1-5",
-      "prompthero/openjourney",
-    ];
-
-    let lastError = "Not Found";
-
-    for (const model of models) {
-      const resp = await fetch(
-        `https://router.huggingface.co/hf-inference/models/${model}`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${HF_TOKEN}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ inputs: prompt }),
-        }
-      );
-
-      const contentType = resp.headers.get("content-type") || "";
-      if (resp.ok && contentType.startsWith("image/")) {
-        const bytes = new Uint8Array(await resp.arrayBuffer());
-        let bin = "";
-        for (let i = 0; i < bytes.length; i++) {
-          bin += String.fromCharCode(bytes[i]);
-        }
-        const b64 = btoa(bin);
-        return res.end(JSON.stringify({ imageUrl: `data:${contentType};base64,${b64}` }));
+    const resp = await fetch(
+      "https://router.huggingface.co/hf-inference/models/stabilityai/stable-diffusion-xl-base-1.0",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${HF_TOKEN}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ inputs: prompt }),
       }
+    );
 
-      const errText = await resp.text();
-      if (resp.status !== 404 && resp.status !== 410) {
-        res.statusCode = resp.status || 502;
-        return res.end(JSON.stringify({ error: errText.slice(0, 220) || "تعذر التوليد" }));
+    const contentType = resp.headers.get("content-type") || "";
+    if (resp.ok && contentType.startsWith("image/")) {
+      const bytes = new Uint8Array(await resp.arrayBuffer());
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
       }
-      lastError = errText.slice(0, 220) || "Not Found";
+      const b64 = btoa(bin);
+      return res.end(JSON.stringify({ imageUrl: `data:${contentType};base64,${b64}` }));
     }
 
-    res.statusCode = 404;
-    return res.end(JSON.stringify({ error: lastError }));
+    const errText = await resp.text();
+    res.statusCode = resp.status || 502;
+    return res.end(
+      JSON.stringify({
+        error: `HF (${resp.status}): ${errText.slice(0, 240) || "Bad Request"}`,
+      })
+    );
   } catch (err) {
     res.statusCode = 500;
     return res.end(JSON.stringify({ error: err?.message || "خطأ داخلي في السيرفر" }));
