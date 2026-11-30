@@ -25,17 +25,36 @@ export default async function handler(req, res) {
       return res.end(JSON.stringify({ error: "اكتب وصف الصورة أولاً" }));
     }
 
-    const isLogo = /شعار|logo|icon|براند|brand/i.test(rawPrompt);
+    // ترجمة سريعة إذا كان الوصف يحتوي أحرف عربية لتحسين الفهم عند الموديل
+    let englishPrompt = rawPrompt;
+    if (/[\u0600-\u06FF]/.test(rawPrompt)) {
+      try {
+        const trResp = await fetch(
+          `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&q=${encodeURIComponent(rawPrompt)}`
+        );
+        if (trResp.ok) {
+          const trData = await trResp.json();
+          const translated = Array.isArray(trData?.[0])
+            ? trData[0].map((part) => part?.[0] || "").join(" ").trim()
+            : "";
+          if (translated) {
+            englishPrompt = translated;
+          }
+        }
+      } catch (_) {}
+    }
+
+    const isLogo = /logo|شعار|icon|brand|براند/i.test(`${rawPrompt} ${englishPrompt}`);
     const finalPrompt = isLogo
-      ? `${rawPrompt}, modern minimalist vector logo mark, crisp edges, clean studio background, high resolution, no watermark, no text clutter`
-      : `${rawPrompt}, ultra detailed high resolution, sharp focus, realistic lighting, clean composition, no watermark, no signature`;
+      ? `Minimalist modern flat vector logo emblem for ${englishPrompt}, clean geometric star or spark icon in center, bold shapes, centered composition, solid dark or clean light background, sharp edges, professional branding`
+      : `${englishPrompt}, clear subject, sharp focus, well lit, realistic and clean composition, high detail`;
 
     const seed = Math.floor(Math.random() * 1000000);
-    const pollinationsUrl =
+    const url =
       `https://image.pollinations.ai/prompt/${encodeURIComponent(finalPrompt)}` +
-      `?width=1024&height=1024&seed=${seed}&nologo=true&enhance=true`;
+      `?model=flux&width=1024&height=1024&seed=${seed}&nofeed=true`;
 
-    const resp = await fetch(pollinationsUrl);
+    const resp = await fetch(url);
     const contentType = resp.headers.get("content-type") || "";
 
     if (resp.ok && contentType.startsWith("image/")) {
@@ -52,7 +71,7 @@ export default async function handler(req, res) {
     res.statusCode = 502;
     return res.end(
       JSON.stringify({
-        error: errText.slice(0, 200) || "تعذر توليد الصورة حالياً، جرّب مرة ثانية",
+        error: errText.slice(0, 200) || "تعذر توليد الصورة، جرّب مرة ثانية",
       })
     );
   } catch (err) {
