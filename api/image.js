@@ -25,7 +25,6 @@ export default async function handler(req, res) {
       return res.end(JSON.stringify({ error: "اكتب وصف الصورة أولاً" }));
     }
 
-    // ترجمة سريعة إذا كان الوصف يحتوي أحرف عربية لتحسين الفهم عند الموديل
     let englishPrompt = rawPrompt;
     if (/[\u0600-\u06FF]/.test(rawPrompt)) {
       try {
@@ -46,32 +45,54 @@ export default async function handler(req, res) {
 
     const isLogo = /logo|شعار|icon|brand|براند/i.test(`${rawPrompt} ${englishPrompt}`);
     const finalPrompt = isLogo
-      ? `Minimalist modern flat vector logo emblem for ${englishPrompt}, clean geometric star or spark icon in center, bold shapes, centered composition, solid dark or clean light background, sharp edges, professional branding`
-      : `${englishPrompt}, clear subject, sharp focus, well lit, realistic and clean composition, high detail`;
+      ? `Minimalist modern flat vector logo emblem for ${englishPrompt}, clean geometric icon in center, bold shapes, centered composition, solid dark background, crisp edges, professional branding`
+      : `${englishPrompt}, clear subject, sharp focus, balanced lighting, clean composition, high detail`;
 
-    const seed = Math.floor(Math.random() * 1000000);
-    const url =
-      `https://image.pollinations.ai/prompt/${encodeURIComponent(finalPrompt)}` +
-      `?model=flux&width=1024&height=1024&seed=${seed}&nofeed=true`;
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-    const resp = await fetch(url);
-    const contentType = resp.headers.get("content-type") || "";
+    const candidates = [
+      () => {
+        const seed = Math.floor(Math.random() * 1000000);
+        return `https://image.pollinations.ai/prompt/${encodeURIComponent(finalPrompt)}?model=flux&width=1024&height=1024&seed=${seed}&nofeed=true`;
+      },
+      () => {
+        const seed = Math.floor(Math.random() * 1000000);
+        return `https://pollinations.ai/p/${encodeURIComponent(finalPrompt)}?width=1024&height=1024&seed=${seed}&nologo=true`;
+      },
+      () => {
+        const seed = Math.floor(Math.random() * 1000000);
+        return `https://image.pollinations.ai/prompt/${encodeURIComponent(finalPrompt)}?model=turbo&width=768&height=768&seed=${seed}&nofeed=true`;
+      },
+    ];
 
-    if (resp.ok && contentType.startsWith("image/")) {
-      const bytes = new Uint8Array(await resp.arrayBuffer());
-      let bin = "";
-      for (let i = 0; i < bytes.length; i++) {
-        bin += String.fromCharCode(bytes[i]);
+    for (let i = 0; i < candidates.length; i++) {
+      const url = candidates[i]();
+      try {
+        const resp = await fetch(url);
+        const contentType = resp.headers.get("content-type") || "";
+
+        if (resp.ok && contentType.startsWith("image/")) {
+          const bytes = new Uint8Array(await resp.arrayBuffer());
+          let bin = "";
+          for (let j = 0; j < bytes.length; j++) {
+            bin += String.fromCharCode(bytes[j]);
+          }
+          const b64 = btoa(bin);
+          return res.end(JSON.stringify({ imageUrl: `data:${contentType};base64,${b64}` }));
+        }
+
+        if (resp.status === 503 || resp.status === 429) {
+          await sleep(1200);
+        }
+      } catch (_) {
+        await sleep(800);
       }
-      const b64 = btoa(bin);
-      return res.end(JSON.stringify({ imageUrl: `data:${contentType};base64,${b64}` }));
     }
 
-    const errText = await resp.text();
-    res.statusCode = 502;
+    res.statusCode = 503;
     return res.end(
       JSON.stringify({
-        error: errText.slice(0, 200) || "تعذر توليد الصورة، جرّب مرة ثانية",
+        error: "المزود المجاني مضغوط حالياً، انتظر 10 ثوانٍ واضغط توليد مرة ثانية",
       })
     );
   } catch (err) {
