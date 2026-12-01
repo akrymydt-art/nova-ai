@@ -54,7 +54,32 @@ try{Object.assign(st,JSON.parse(localStorage.getItem('nova')||'{}'))}catch(e){}
 if(!Array.isArray(st.chat))st.chat=[];
 if(!Array.isArray(st.hist))st.hist=[];
 if(!Array.isArray(st.saved))st.saved=[];
-const save=()=>{try{localStorage.setItem('nova',JSON.stringify(st))}catch(e){}};
+const saveLocal=()=>{try{localStorage.setItem('nova',JSON.stringify(st))}catch(e){}};
+async function syncCloudState(){
+  if(!sb||!st.user?.id)return;
+  try{
+    await sb.from('user_state').upsert({
+      user_id:st.user.id,
+      interests:Array.isArray(st.user.interests)?st.user.interests:[],
+      history:Array.isArray(st.hist)?st.hist.slice(0,100):[],
+      saved:Array.isArray(st.saved)?st.saved.slice(0,100):[],
+      updated_at:new Date().toISOString()
+    },{onConflict:'user_id'});
+  }catch(_){}
+}
+async function pullCloudState(){
+  if(!sb||!st.user?.id)return;
+  try{
+    const {data,error}=await sb.from('user_state').select('interests,history,saved').eq('user_id',st.user.id).maybeSingle();
+    if(error||!data)return;
+    if(Array.isArray(data.interests)&&data.interests.length)st.user.interests=data.interests;
+    if(Array.isArray(data.history)&&data.history.length)st.hist=data.history;
+    if(Array.isArray(data.saved)&&data.saved.length)st.saved=data.saved;
+    saveLocal();
+    render();
+  }catch(_){}
+}
+const save=(cloud=true)=>{saveLocal();if(cloud)syncCloudState();};
 const L=(e,a)=>st.lang=='ar'?a:e,N=o=>o[st.lang],esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const sc=(q,k)=>k.split(',').filter(w=>q.includes(w.toLowerCase())).reduce((n,w)=>n+w.length,0);
 function route(q){q=q.toLowerCase();const b=(a)=>a.map(x=>({x,n:sc(q,x.k)})).sort((p,r)=>r.n-p.n)[0];const s=b(S);return{s:s.n?s.x:null}}
@@ -71,7 +96,7 @@ let authBusy=false;
 function syncUserFromSession(session){
   if(!session||!session.user){
     st.user=null;
-    save();
+    saveLocal();
     return;
   }
   const u=session.user;
@@ -83,7 +108,7 @@ function syncUserFromSession(session){
     email:u.email||'',
     interests:Array.isArray(st.user?.interests)?st.user.interests:[]
   };
-  save();
+  saveLocal();
 }
 
 async function initAuth(){
@@ -93,10 +118,12 @@ async function initAuth(){
     if(data?.session){
       syncUserFromSession(data.session);
       render();
+      await pullCloudState();
     }
-    sb.auth.onAuthStateChange((_event,session)=>{
+    sb.auth.onAuthStateChange(async (_event,session)=>{
       syncUserFromSession(session);
       render();
+      if(session?.user)await pullCloudState();
     });
   }catch(_){}
 }
@@ -125,7 +152,7 @@ function clearCurrentChat(){
   if(!chatMsgs.length)return;
   chatMsgs=[];
   st.chat=[];
-  save();
+  save(false);
   renderChatLog();
 }
 
@@ -149,7 +176,7 @@ function renderChatLog(){
 
 function saveReply(q,sp,btn){
   st.saved.unshift({q,i:'💾',meta:sp,t:Date.now()});
-  save();
+  save(true);
   if(btn)btn.textContent='✓ '+L('Saved','تم الحفظ');
 }
 
@@ -172,7 +199,7 @@ async function sendAssistantMsg(directQ=null,directFn=null){
   chatMsgs.push({role:'user',text:q,meta:metaLabel,file:fn,t:Date.now()});
   st.chat=chatMsgs;
   st.hist.unshift({q,i:r.s?r.s.i:'💬',meta:sp,t:Date.now()});
-  save();
+  save(true);
 
   isSending=true;
   const sendBtn=document.getElementById('sendBtn');
@@ -190,7 +217,7 @@ async function sendAssistantMsg(directQ=null,directFn=null){
     chatMsgs.push({role:'assistant',text:msg,error:true,t:Date.now()});
   }finally{
     st.chat=chatMsgs;
-    save();
+    save(false);
     isSending=false;
     if(sendBtn)sendBtn.disabled=false;
     renderChatLog();
@@ -202,7 +229,7 @@ async function logoutUser(){
     try{await sb.auth.signOut();}catch(_){}
   }
   st.user=null;
-  save();
+  saveLocal();
   location.hash='/landing';
 }
 
@@ -219,10 +246,10 @@ const pages={
   return`<div class="chat-head"><h1>${L('Smart Assistant','المساعد الذكي')}</h1><button class="b" onclick="clearCurrentChat()">🗑 ${L('Clear chat','مسح المحادثة')}</button></div>${boxH('',true)}<div id="chatLog" class="chat-thread"></div>`;
 },
 '/specialties'(){return`<h1>${L('Specialties','التخصصات')}</h1><div class="g">${S.map(s=>card('/s/'+s.id,s.i,N(s))).join('')}</div>`},
-'/history'(){return`<h1>${L('Chat history','سجل المحادثات')}</h1>${list(st.hist,L('Empty.','فارغ.'))}${st.hist.length?`<button class="b" style="margin-top:12px" onclick="st.hist=[];save();render()">🗑 ${L('Clear','مسح')}</button>`:''}`},
+'/history'(){return`<h1>${L('Chat history','سجل المحادثات')}</h1>${list(st.hist,L('Empty.','فارغ.'))}${st.hist.length?`<button class="b" style="margin-top:12px" onclick="st.hist=[];save(true);render()">🗑 ${L('Clear','مسح')}</button>`:''}`},
 '/saved'(){return`<h1>${L('Saved projects','المشاريع المحفوظة')}</h1>${list(st.saved,L('Empty.','فارغ.'))}`},
 '/profile'(){return`<h1>${L('Profile','الملف الشخصي')}</h1><div class="c"><b>${esc(st.user?.name||'')}</b><div class="mu">${esc(st.user?.email||'')}</div><p>${L('Interests','الاهتمامات')}: ${(st.user?.interests||[]).map(i=>{const s=S.find(x=>x.id==i);return s?s.i+' '+N(s):''}).join('، ')||'—'}</p><button class="b" onclick="logoutUser()">${L('Log out','تسجيل الخروج')}</button></div>`},
-'/settings'(){return`<h1>${L('Settings','الإعدادات')}</h1><div class="c" style="display:grid;gap:12px;max-width:420px"><label>${L('Language','اللغة')}<select onchange="st.lang=this.value;save();render()"><option value=ar ${st.lang=='ar'?'selected':''}>العربية</option><option value=en ${st.lang=='en'?'selected':''}>English</option></select></label><label>${L('Theme','المظهر')}<select onchange="st.theme=this.value;save();render()"><option value=auto>Auto</option><option value=light ${st.theme=='light'?'selected':''}>${L('Light','نهاري')}</option><option value=dark ${st.theme=='dark'?'selected':''}>${L('Dark','ليلي')}</option></select></label><button class="b" onclick="if(confirm('?')){localStorage.removeItem('nova');location.reload()}">${L('Reset all local data','حذف كل البيانات المحلية')}</button></div>`},
+'/settings'(){return`<h1>${L('Settings','الإعدادات')}</h1><div class="c" style="display:grid;gap:12px;max-width:420px"><label>${L('Language','اللغة')}<select onchange="st.lang=this.value;save(false);render()"><option value=ar ${st.lang=='ar'?'selected':''}>العربية</option><option value=en ${st.lang=='en'?'selected':''}>English</option></select></label><label>${L('Theme','المظهر')}<select onchange="st.theme=this.value;save(false);render()"><option value=auto>Auto</option><option value=light ${st.theme=='light'?'selected':''}>${L('Light','نهاري')}</option><option value=dark ${st.theme=='dark'?'selected':''}>${L('Dark','ليلي')}</option></select></label><button class="b" onclick="if(confirm('?')){localStorage.removeItem('nova');location.reload()}">${L('Reset all local data','حذف كل البيانات المحلية')}</button></div>`},
 '/plan'(){const p=(n,a)=>`<div class="c"><h2 style="margin-top:0">${n}</h2><ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>${st.plan==n.toLowerCase().split(' ')[0]?`<span class="tag">${L('Current','الحالية')}</span>`:''}</div>`;return`<h1>${L('Plans','الخطط')}</h1><div class="g" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">${p('FREE',[L('Basic tools','الأدوات الأساسية'),L('Limited saved projects','عدد محدود من المشاريع'),L('Adjustable usage limits','حدود استخدام قابلة للتعديل')])}${p('PRO',[L('Higher limits','حدود أعلى'),L('Advanced tools when available','أدوات متقدمة عند توفرها'),L('Extended experience','تجربة موسعة')])}</div><div class="warn">${L('Plan options for your account.','خيارات الخطط المتاحة لحسابك.')}</div>`},
 };
 function list(a,e){return a.length?`<div class="g">${a.map(h=>`<div class="c"><b>${h.i||'💬'} ${esc(h.q.slice(0,60))}</b><div class="mu" style="margin-top:4px">${esc(h.meta||'')} · ${new Date(h.t).toLocaleDateString()}</div></div>`).join('')}</div>`:`<p class="mu">${e}</p>`}
@@ -238,7 +265,7 @@ async function auth(f,m){
 
   if(!sb){
     st.user={name:name||email.split('@')[0],email,interests:st.user?.interests||[]};
-    save();
+    saveLocal();
     location.hash=m=='signup'?'/onboarding':'/';
     return;
   }
@@ -257,13 +284,14 @@ async function auth(f,m){
         syncUserFromSession(data.session);
       }else{
         st.user={id:data?.user?.id,name:name||email.split('@')[0],email,interests:[]};
-        save();
+        saveLocal();
       }
       location.hash='/onboarding';
     }else{
       const {data,error}=await sb.auth.signInWithPassword({email,password:pw});
       if(error)throw error;
       syncUserFromSession(data.session);
+      await pullCloudState();
       location.hash='/';
     }
   }catch(err){
@@ -273,7 +301,7 @@ async function auth(f,m){
     authBusy=false;
   }
 }
-function onboard(){return`<main><h1>${L('Pick your specialties','اختر تخصصاتك')}</h1><div class="g">${S.map(s=>`<label class="c"><input type=checkbox value="${s.id}" style="width:auto"> ${s.i} ${N(s)}</label>`).join('')}</div><p><button class="pri" onclick="if(st.user){st.user.interests=[...document.querySelectorAll('input:checked')].map(i=>i.value);save();}location.hash='/'">${L('Start','ابدأ')}</button></p></main>`}
+function onboard(){return`<main><h1>${L('Pick your specialties','اختر تخصصاتك')}</h1><div class="g">${S.map(s=>`<label class="c"><input type=checkbox value="${s.id}" style="width:auto"> ${s.i} ${N(s)}</label>`).join('')}</div><p><button class="pri" onclick="if(st.user){st.user.interests=[...document.querySelectorAll('input:checked')].map(i=>i.value);save(true);}location.hash='/'">${L('Start','ابدأ')}</button></p></main>`}
 function landing(){return`<main><div class="hero"><h1>NOVA AI</h1><p style="font-size:20px">Your AI, All in One Place.</p><p class="mu">${L('20 specialties, one smart assistant that routes your request.','20 تخصصاً ومساعد ذكي واحد يوجّه طلبك للتخصص الأنسب.')}</p><p><a class="pri" style="text-decoration:none;display:inline-block" href="#/signup">${L('Get started','ابدأ الآن')}</a> <a class="b" href="#/login">${L('Log in','دخول')}</a></p></div><div class="g">${S.slice(0,8).map(s=>`<div class="c"><div class="ic">${s.i}</div>${N(s)}</div>`).join('')}</div></main>`}
 function render(){const r=document.documentElement;r.lang=st.lang;r.dir=st.lang=='ar'?'rtl':'ltr';st.theme=='auto'?r.removeAttribute('data-theme'):r.setAttribute('data-theme',st.theme);
 let h=location.hash.slice(1)||'/';const pub=['/landing','/login','/signup'];if(!st.user&&!pub.includes(h)){h='/landing'}
