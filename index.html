@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NOVA AI</title>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#7650D8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="NOVA AI"><link rel="manifest" href="./manifest.json"><title>NOVA AI</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--p:#7650D8;--p2:#A78BFA;--bg:#F7F6FC;--card:#fff;--tx:#171525;--mu:#6b6785;--bd:#e4e0f3;--soft:#f0ecfc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -41,6 +41,7 @@ form{display:grid;gap:11px;max-width:390px;margin:32px auto;background:var(--car
 .msg-a .row{border-top:1px solid var(--bd);padding-top:10px;margin-top:12px}
 .chat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;max-width:720px;margin:0 auto}
 .err-tx{color:#dc2626;font-size:13.5px}
+.inst-b{background:var(--soft);color:var(--p);border:1px solid var(--p2);font-weight:700}
 </style></head><body><div id="app"></div><script>
 const SUPABASE_URL = window.__SUPABASE_URL__ || "https://kmzsbwsefqmnkryktahz.supabase.co";
 const SUPABASE_ANON_KEY = window.__SUPABASE_ANON_KEY__ || "sb_publishable_sEA2lmDEcN_sIzNxCkYKkQ_c0QxSxuL";
@@ -92,6 +93,26 @@ let chatMsgs=st.chat;
 let isSending=false;
 let authErrorMsg='';
 let authBusy=false;
+let deferredInstallPrompt=null;
+
+window.addEventListener('beforeinstallprompt',(e)=>{
+  e.preventDefault();
+  deferredInstallPrompt=e;
+  render();
+});
+
+window.addEventListener('appinstalled',()=>{
+  deferredInstallPrompt=null;
+  render();
+});
+
+async function installApp(){
+  if(!deferredInstallPrompt)return;
+  deferredInstallPrompt.prompt();
+  try{await deferredInstallPrompt.userChoice;}catch(_){}
+  deferredInstallPrompt=null;
+  render();
+}
 
 function syncUserFromSession(session){
   if(!session||!session.user){
@@ -302,14 +323,16 @@ async function auth(f,m){
   }
 }
 function onboard(){return`<main><h1>${L('Pick your specialties','اختر تخصصاتك')}</h1><div class="g">${S.map(s=>`<label class="c"><input type=checkbox value="${s.id}" style="width:auto"> ${s.i} ${N(s)}</label>`).join('')}</div><p><button class="pri" onclick="if(st.user){st.user.interests=[...document.querySelectorAll('input:checked')].map(i=>i.value);save(true);}location.hash='/'">${L('Start','ابدأ')}</button></p></main>`}
-function landing(){return`<main><div class="hero"><h1>NOVA AI</h1><p style="font-size:20px">Your AI, All in One Place.</p><p class="mu">${L('20 specialties, one smart assistant that routes your request.','20 تخصصاً ومساعد ذكي واحد يوجّه طلبك للتخصص الأنسب.')}</p><p><a class="pri" style="text-decoration:none;display:inline-block" href="#/signup">${L('Get started','ابدأ الآن')}</a> <a class="b" href="#/login">${L('Log in','دخول')}</a></p></div><div class="g">${S.slice(0,8).map(s=>`<div class="c"><div class="ic">${s.i}</div>${N(s)}</div>`).join('')}</div></main>`}
+function landing(){const instBtn=deferredInstallPrompt?`<button class="b inst-b" onclick="installApp()">📲 ${L('Install app','تثبيت التطبيق')}</button>`:'';return`<main><div class="hero"><h1>NOVA AI</h1><p style="font-size:20px">Your AI, All in One Place.</p><p class="mu">${L('20 specialties, one smart assistant that routes your request.','20 تخصصاً ومساعد ذكي واحد يوجّه طلبك للتخصص الأنسب.')}</p><p><a class="pri" style="text-decoration:none;display:inline-block" href="#/signup">${L('Get started','ابدأ الآن')}</a> <a class="b" href="#/login">${L('Log in','دخول')}</a> ${instBtn}</p></div><div class="g">${S.slice(0,8).map(s=>`<div class="c"><div class="ic">${s.i}</div>${N(s)}</div>`).join('')}</div></main>`}
 function render(){const r=document.documentElement;r.lang=st.lang;r.dir=st.lang=='ar'?'rtl':'ltr';st.theme=='auto'?r.removeAttribute('data-theme'):r.setAttribute('data-theme',st.theme);
 let h=location.hash.slice(1)||'/';const pub=['/landing','/login','/signup'];if(!st.user&&!pub.includes(h)){h='/landing'}
 let body;if(h=='/landing')body=landing();else if(h=='/login'||h=='/signup')body=authPage(h.slice(1));else if(h=='/onboarding')body=onboard();else{
 const m=h.match(/^\/s\/(.+)$/);body=`<main>${m?specPage(m[1]):(pages[h]||(()=>'<h1>404</h1>'))()}</main>`}
 const showNav=st.user&&!pub.includes(h)&&h!='/onboarding';
-document.getElementById('app').innerHTML=(showNav?`<nav><span class="logo">NOVA AI</span>${nav.map(n=>`<a href="#${n[0]}" class="${n[0]==h?'on':''}">${n[1]}</a>`).join('')}</nav>`:'')+body;
+const navInst=deferredInstallPrompt?`<button class="b inst-b" onclick="installApp()">📲 ${L('Install','تثبيت')}</button>`:'';
+document.getElementById('app').innerHTML=(showNav?`<nav><span class="logo">NOVA AI</span>${nav.map(n=>`<a href="#${n[0]}" class="${n[0]==h?'on':''}">${n[1]}</a>`).join('')}${navInst}</nav>`:'')+body;
 if(h.startsWith('/assistant')||h=='/'||h.startsWith('/s/'))window.scrollTo(0,0)}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});}
 addEventListener('hashchange',render);initAuth();render();
 </script>
 <script>
