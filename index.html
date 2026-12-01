@@ -32,6 +32,7 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--p2)}
 .tag{display:inline-block;font-size:12px;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--p);font-weight:600;margin-top:6px}
 .warn{border:1px dashed var(--p2);background:var(--soft);border-radius:16px;padding:12px 15px;margin:10px 0;font-size:14px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hero-actions{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:12px}
 form{display:grid;gap:11px;max-width:390px;margin:32px auto;background:var(--card);padding:20px;border-radius:20px;border:1px solid var(--bd)}
 .on-focus:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--p2);outline-offset:2px}
 .chat-thread{display:grid;gap:14px;max-width:720px;margin:18px auto}
@@ -41,7 +42,7 @@ form{display:grid;gap:11px;max-width:390px;margin:32px auto;background:var(--car
 .msg-a .row{border-top:1px solid var(--bd);padding-top:10px;margin-top:12px}
 .chat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;max-width:720px;margin:0 auto}
 .err-tx{color:#dc2626;font-size:13.5px}
-.inst-b{background:var(--soft);color:var(--p);border:1px solid var(--p2);font-weight:700}
+.inst-b{display:inline-flex;align-items:center;gap:6px;background:var(--soft);color:var(--p);border:1px solid var(--p2);font-weight:700}
 </style></head><body><div id="app"></div><script>
 const SUPABASE_URL = window.__SUPABASE_URL__ || "https://kmzsbwsefqmnkryktahz.supabase.co";
 const SUPABASE_ANON_KEY = window.__SUPABASE_ANON_KEY__ || "sb_publishable_sEA2lmDEcN_sIzNxCkYKkQ_c0QxSxuL";
@@ -94,23 +95,37 @@ let isSending=false;
 let authErrorMsg='';
 let authBusy=false;
 let deferredInstallPrompt=null;
+let installNotice='';
+
+const isStandaloneApp=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
 
 window.addEventListener('beforeinstallprompt',(e)=>{
   e.preventDefault();
   deferredInstallPrompt=e;
+  installNotice='';
   render();
 });
 
 window.addEventListener('appinstalled',()=>{
   deferredInstallPrompt=null;
+  installNotice='';
   render();
 });
 
 async function installApp(){
-  if(!deferredInstallPrompt)return;
-  deferredInstallPrompt.prompt();
-  try{await deferredInstallPrompt.userChoice;}catch(_){}
-  deferredInstallPrompt=null;
+  if(isStandaloneApp())return;
+  if(deferredInstallPrompt){
+    deferredInstallPrompt.prompt();
+    try{await deferredInstallPrompt.userChoice;}catch(_){}
+    deferredInstallPrompt=null;
+    installNotice='';
+    render();
+    return;
+  }
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  installNotice=isIOS
+    ?L('Tap Share then "Add to Home Screen" to install NOVA AI.','على آيفون: اضغط زر المشاركة (Share) ثم اختر "إضافة إلى الشاشة الرئيسية".')
+    :L('Use browser menu (⋮) and select "Install app" or "Add to Home screen".','من قائمة المتصفح (⋮) اختر "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".');
   render();
 }
 
@@ -323,13 +338,19 @@ async function auth(f,m){
   }
 }
 function onboard(){return`<main><h1>${L('Pick your specialties','اختر تخصصاتك')}</h1><div class="g">${S.map(s=>`<label class="c"><input type=checkbox value="${s.id}" style="width:auto"> ${s.i} ${N(s)}</label>`).join('')}</div><p><button class="pri" onclick="if(st.user){st.user.interests=[...document.querySelectorAll('input:checked')].map(i=>i.value);save(true);}location.hash='/'">${L('Start','ابدأ')}</button></p></main>`}
-function landing(){const instBtn=deferredInstallPrompt?`<button class="b inst-b" onclick="installApp()">📲 ${L('Install app','تثبيت التطبيق')}</button>`:'';return`<main><div class="hero"><h1>NOVA AI</h1><p style="font-size:20px">Your AI, All in One Place.</p><p class="mu">${L('20 specialties, one smart assistant that routes your request.','20 تخصصاً ومساعد ذكي واحد يوجّه طلبك للتخصص الأنسب.')}</p><p><a class="pri" style="text-decoration:none;display:inline-block" href="#/signup">${L('Get started','ابدأ الآن')}</a> <a class="b" href="#/login">${L('Log in','دخول')}</a> ${instBtn}</p></div><div class="g">${S.slice(0,8).map(s=>`<div class="c"><div class="ic">${s.i}</div>${N(s)}</div>`).join('')}</div></main>`}
+function landing(){
+  const instBtn=!isStandaloneApp()
+    ?`<button type="button" class="b inst-b" title="${L('Install NOVA AI','تثبيت تطبيق NOVA AI')}" aria-label="${L('Install NOVA AI','تثبيت تطبيق NOVA AI')}" onclick="installApp()"><span aria-hidden="true">📲</span><span>${L('Install','تثبيت')}</span></button>`
+    :'';
+  const noticeHtml=installNotice?`<div class="warn" style="max-width:520px;margin:12px auto 0">${esc(installNotice)}</div>`:'';
+  return`<main><div class="hero"><h1>NOVA AI</h1><p style="font-size:20px">Your AI, All in One Place.</p><p class="mu">${L('20 specialties, one smart assistant that routes your request.','20 تخصصاً ومساعد ذكي واحد يوجّه طلبك للتخصص الأنسب.')}</p><div class="hero-actions"><a class="pri" style="text-decoration:none;display:inline-block" href="#/signup">${L('Get started','ابدأ الآن')}</a><a class="b" href="#/login">${L('Log in','دخول')}</a>${instBtn}</div>${noticeHtml}</div><div class="g">${S.slice(0,8).map(s=>`<div class="c"><div class="ic">${s.i}</div>${N(s)}</div>`).join('')}</div></main>`;
+}
 function render(){const r=document.documentElement;r.lang=st.lang;r.dir=st.lang=='ar'?'rtl':'ltr';st.theme=='auto'?r.removeAttribute('data-theme'):r.setAttribute('data-theme',st.theme);
 let h=location.hash.slice(1)||'/';const pub=['/landing','/login','/signup'];if(!st.user&&!pub.includes(h)){h='/landing'}
 let body;if(h=='/landing')body=landing();else if(h=='/login'||h=='/signup')body=authPage(h.slice(1));else if(h=='/onboarding')body=onboard();else{
 const m=h.match(/^\/s\/(.+)$/);body=`<main>${m?specPage(m[1]):(pages[h]||(()=>'<h1>404</h1>'))()}</main>`}
 const showNav=st.user&&!pub.includes(h)&&h!='/onboarding';
-const navInst=deferredInstallPrompt?`<button class="b inst-b" onclick="installApp()">📲 ${L('Install','تثبيت')}</button>`:'';
+const navInst=!isStandaloneApp()?`<button type="button" class="b inst-b" title="${L('Install NOVA AI','تثبيت تطبيق NOVA AI')}" onclick="installApp()">📲 ${L('Install','تثبيت')}</button>`:'';
 document.getElementById('app').innerHTML=(showNav?`<nav><span class="logo">NOVA AI</span>${nav.map(n=>`<a href="#${n[0]}" class="${n[0]==h?'on':''}">${n[1]}</a>`).join('')}${navInst}</nav>`:'')+body;
 if(h.startsWith('/assistant')||h=='/'||h.startsWith('/s/'))window.scrollTo(0,0)}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});}
