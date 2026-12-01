@@ -134,7 +134,7 @@ function renderChatLog(){
   if(!el)return;
   if(!chatMsgs.length){el.innerHTML='';return;}
   const ordered=[...chatMsgs].reverse();
-  const statusHtml=isSending?`<p class="mu" id="st">⏳ ${L('Calling AI backend…','جارٍ الاتصال بالخادم…')}</p>`:'';
+  const statusHtml=isSending?`<p class="mu" id="st">⏳ ${L('Processing…','جارٍ المعالجة…')}</p>`:'';
   const listHtml=ordered.map(m=>{
     if(m.role==='user'){
       return`<div class="msg-u"><div class="mu">${esc(m.meta||'')}</div><div><b>${esc(m.text)}</b></div>${m.file?`<div class="mu" style="margin-top:6px">📎 ${esc(m.file)}</div>`:''}</div>`;
@@ -180,13 +180,13 @@ async function sendAssistantMsg(directQ=null,directFn=null){
   renderChatLog();
 
   const historyContext=chatMsgs.slice(-6).map(m=>`${m.role==='user'?'User':'Assistant'}: ${m.text}`).join('\n');
-  const sys=`Focus: ${sp}.${fn?' Attached file: '+fn+'.':''} Keep responses concise and direct.\nRecent conversation:\n${historyContext}`;
+  const sys=`Focus: ${sp}. Tool: Assistant.${fn?' Attached file: '+fn+'.':''} Keep responses concise and direct.\nRecent conversation:\n${historyContext}`;
 
   try{
     const a=await askAI(q,sys);
     chatMsgs.push({role:'assistant',text:a,prompt:q,spec:sp,t:Date.now()});
   }catch(e){
-    const msg=e.message=='no-backend'||e.message=='Failed to fetch'?L('No AI backend is connected in this preview.','لا يوجد خادم ذكاء اصطناعي متصل حالياً.'):e.message;
+    const msg=e.message=='no-backend'||e.message=='Failed to fetch'?L('Temporary service issue. Please try again later.','حدث خطأ مؤقت، يرجى المحاولة لاحقاً.'):e.message;
     chatMsgs.push({role:'assistant',text:msg,error:true,t:Date.now()});
   }finally{
     st.chat=chatMsgs;
@@ -221,13 +221,13 @@ const pages={
 '/specialties'(){return`<h1>${L('Specialties','التخصصات')}</h1><div class="g">${S.map(s=>card('/s/'+s.id,s.i,N(s))).join('')}</div>`},
 '/history'(){return`<h1>${L('Chat history','سجل المحادثات')}</h1>${list(st.hist,L('Empty.','فارغ.'))}${st.hist.length?`<button class="b" style="margin-top:12px" onclick="st.hist=[];save();render()">🗑 ${L('Clear','مسح')}</button>`:''}`},
 '/saved'(){return`<h1>${L('Saved projects','المشاريع المحفوظة')}</h1>${list(st.saved,L('Empty.','فارغ.'))}`},
-'/profile'(){return`<h1>${L('Profile','الملف الشخصي')}</h1><div class="c"><b>${esc(st.user?.name||'')}</b><div class="mu">${esc(st.user?.email||'')}</div><p>${L('Interests','الاهتمامات')}: ${(st.user?.interests||[]).map(i=>{const s=S.find(x=>x.id==i);return s?s.i+' '+N(s):''}).join('، ')||'—'}</p><div class="warn">${sb?L('Connected to Supabase cloud authentication.','متصل بنظام المصادقة السحابي Supabase.'):L('Local fallback active until Supabase URL & key are set.','الوضع المحلي نشط لحين ضبط رابط ومفتاح Supabase.')}</div><button class="b" onclick="logoutUser()">${L('Log out','تسجيل الخروج')}</button></div>`},
+'/profile'(){return`<h1>${L('Profile','الملف الشخصي')}</h1><div class="c"><b>${esc(st.user?.name||'')}</b><div class="mu">${esc(st.user?.email||'')}</div><p>${L('Interests','الاهتمامات')}: ${(st.user?.interests||[]).map(i=>{const s=S.find(x=>x.id==i);return s?s.i+' '+N(s):''}).join('، ')||'—'}</p><button class="b" onclick="logoutUser()">${L('Log out','تسجيل الخروج')}</button></div>`},
 '/settings'(){return`<h1>${L('Settings','الإعدادات')}</h1><div class="c" style="display:grid;gap:12px;max-width:420px"><label>${L('Language','اللغة')}<select onchange="st.lang=this.value;save();render()"><option value=ar ${st.lang=='ar'?'selected':''}>العربية</option><option value=en ${st.lang=='en'?'selected':''}>English</option></select></label><label>${L('Theme','المظهر')}<select onchange="st.theme=this.value;save();render()"><option value=auto>Auto</option><option value=light ${st.theme=='light'?'selected':''}>${L('Light','نهاري')}</option><option value=dark ${st.theme=='dark'?'selected':''}>${L('Dark','ليلي')}</option></select></label><button class="b" onclick="if(confirm('?')){localStorage.removeItem('nova');location.reload()}">${L('Reset all local data','حذف كل البيانات المحلية')}</button></div>`},
-'/plan'(){const p=(n,a)=>`<div class="c"><h2 style="margin-top:0">${n}</h2><ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>${st.plan==n.toLowerCase().split(' ')[0]?`<span class="tag">${L('Current','الحالية')}</span>`:''}</div>`;return`<h1>${L('Plans','الخطط')}</h1><div class="g" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">${p('FREE',[L('Basic tools','الأدوات الأساسية'),L('Limited saved projects','عدد محدود من المشاريع'),L('Adjustable usage limits','حدود استخدام قابلة للتعديل')])}${p('PRO',[L('Higher limits','حدود أعلى'),L('Advanced tools when available','أدوات متقدمة عند توفرها'),L('Extended experience','تجربة موسعة')])}</div><div class="warn">${L('No payments or prices yet — the plan structure is ready for a future billing integration.','لا توجد مدفوعات أو أسعار الآن — البنية جاهزة لربط الدفع لاحقاً.')}</div>`},
+'/plan'(){const p=(n,a)=>`<div class="c"><h2 style="margin-top:0">${n}</h2><ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>${st.plan==n.toLowerCase().split(' ')[0]?`<span class="tag">${L('Current','الحالية')}</span>`:''}</div>`;return`<h1>${L('Plans','الخطط')}</h1><div class="g" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">${p('FREE',[L('Basic tools','الأدوات الأساسية'),L('Limited saved projects','عدد محدود من المشاريع'),L('Adjustable usage limits','حدود استخدام قابلة للتعديل')])}${p('PRO',[L('Higher limits','حدود أعلى'),L('Advanced tools when available','أدوات متقدمة عند توفرها'),L('Extended experience','تجربة موسعة')])}</div><div class="warn">${L('Plan options for your account.','خيارات الخطط المتاحة لحسابك.')}</div>`},
 };
 function list(a,e){return a.length?`<div class="g">${a.map(h=>`<div class="c"><b>${h.i||'💬'} ${esc(h.q.slice(0,60))}</b><div class="mu" style="margin-top:4px">${esc(h.meta||'')} · ${new Date(h.t).toLocaleDateString()}</div></div>`).join('')}</div>`:`<p class="mu">${e}</p>`}
 function specPage(id){const s=S.find(x=>x.id==id);if(!s)return'<h1>404</h1>';return`<h1>${s.i} ${N(s)}</h1><p class="mu">${s.k.split(',').slice(0,6).join(' · ')}</p>${boxH()}`}
-function authPage(m){return`<main><form onsubmit="event.preventDefault();auth(this,'${m}')"><h1>${m=='login'?L('Log in','تسجيل الدخول'):L('Sign up','إنشاء حساب')}</h1>${m=='signup'?`<input name=name required placeholder="${L('Name','الاسم')}">`:''}<input name=email type=email required placeholder="Email"><input name=pw type=password required minlength=6 placeholder="${L('Password','كلمة المرور')}">${authErrorMsg?`<div class="err-tx">${esc(authErrorMsg)}</div>`:''}<button class="pri" ${authBusy?'disabled':''}>${authBusy?'…':L('Continue','متابعة')}</button><div class="warn">${sb?L('Cloud authentication powered by Supabase.','المصادقة السحابية عبر Supabase.'):L('Configure Supabase URL & key to enable cloud auth.','اضبط رابط ومفتاح Supabase لتفعيل المصادقة السحابية.')}</div><a href="#/${m=='login'?'signup':'login'}" onclick="authErrorMsg=''">${m=='login'?L('Create account','إنشاء حساب'):L('I have an account','لدي حساب')}</a></form></main>`}
+function authPage(m){return`<main><form onsubmit="event.preventDefault();auth(this,'${m}')"><h1>${m=='login'?L('Log in','تسجيل الدخول'):L('Sign up','إنشاء حساب')}</h1>${m=='signup'?`<input name=name required placeholder="${L('Name','الاسم')}">`:''}<input name=email type=email required placeholder="Email"><input name=pw type=password required minlength=6 placeholder="${L('Password','كلمة المرور')}">${authErrorMsg?`<div class="err-tx">${esc(authErrorMsg)}</div>`:''}<button class="pri" ${authBusy?'disabled':''}>${authBusy?'…':L('Continue','متابعة')}</button><a href="#/${m=='login'?'signup':'login'}" onclick="authErrorMsg=''">${m=='login'?L('Create account','إنشاء حساب'):L('I have an account','لدي حساب')}</a></form></main>`}
 async function auth(f,m){
   if(authBusy)return;
   const d=new FormData(f);
@@ -372,10 +372,10 @@ addEventListener('hashchange',render);initAuth();render();
     try {
       data = JSON.parse(raw);
     } catch (_) {
-      throw new Error(raw || "رد غير متوقع من الخادم");
+      throw new Error(raw || "حدث خطأ غير متوقع");
     }
     if (!res.ok || !data.imageUrl) {
-      throw new Error(data.error || "تعذر توليد الصورة");
+      throw new Error(data.error || "تعذر إتمام الطلب");
     }
     return data.imageUrl;
   };
@@ -411,18 +411,18 @@ addEventListener('hashchange',render);initAuth();render();
         return;
       }
       btnEl.disabled = true;
-      statusEl.textContent = "جاري توليد الصورة...";
+      statusEl.textContent = "جاري المعالجة...";
       resultEl.innerHTML = "";
 
       try {
         const imageUrl = await window.novaGenerateImage(prompt);
-        statusEl.textContent = "تم توليد الصورة بنجاح:";
+        statusEl.textContent = "تمت العملية بنجاح:";
         resultEl.innerHTML = `
           <img src="${imageUrl}" alt="Generated" style="max-width:100%;border-radius:14px;display:block;margin-bottom:8px;" />
           <a href="${imageUrl}" download="nova-ai-image.png" style="display:inline-block;padding:8px 14px;border-radius:10px;background:var(--p,#7650D8);color:#fff;text-decoration:none;font-size:13px;font-weight:700;">تحميل الصورة</a>
         `;
       } catch (err) {
-        statusEl.textContent = "تنبيه: " + (err.message || "حدث خطأ أثناء التوليد");
+        statusEl.textContent = "تنبيه: " + (err.message || "حدث خطأ غير متوقع");
       } finally {
         btnEl.disabled = false;
       }
