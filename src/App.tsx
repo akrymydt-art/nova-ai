@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { route, askAI } from './lib/router';
-import { NovaLogo } from './NovaLogo';
 
 type Msg = {
   id: number;
@@ -57,7 +56,11 @@ export default function App() {
     <main className="min-h-screen bg-nova-bg p-6 grid place-items-center" dir="rtl">
       <div className="w-full max-w-xl space-y-4">
         <div className="flex items-center gap-3">
-          <NovaLogo size={40} />
+          <img
+            src="/icon-192.png"
+            alt="NOVA AI"
+            className="w-11 h-11 rounded-2xl object-cover"
+          />
           <div>
             <h1 className="text-3xl font-bold text-nova">NOVA AI</h1>
             <p>Your AI, All in One Place.</p>
